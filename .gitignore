@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+game.db
+game.db-journal
+game.db-wal
+game.db-shm
+*.zip
+.vscode/
+*.db
