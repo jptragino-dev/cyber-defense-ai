@@ -1,15 +1,19 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
     <title>Cyber Defense AI</title>
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css', v='061') }}">
+          href="{{ url_for('static', filename='css/style.css', v='070') }}">
+
 </head>
 
 <body>
@@ -53,6 +57,10 @@
                     <span>▤</span> MISSÕES
                 </button>
 
+                <button id="open-reports">
+                    <span>▥</span> RELATÓRIOS
+                </button>
+
                 <button id="open-credits">
                     <span>ⓘ</span> CRÉDITOS
                 </button>
@@ -64,14 +72,15 @@
             </p>
 
             <div class="menu-version">
-                VERSION 0.6.1 // PIXEL RPG
+                VERSION 0.7.0 // INVESTIGATION UPDATE
             </div>
 
         </div>
 
     </section>
 
-    <!-- MENU DE MISSÕES -->
+
+    <!-- MENU DE MISSOES -->
 
     <section id="missions-screen"
              class="screen-overlay" hidden>
@@ -81,18 +90,24 @@
             <header class="screen-header">
 
                 <div>
-                    <small class="tag">SOC // OPERAÇÕES</small>
+                    <small class="tag">
+                        SOC // OPERAÇÕES
+                    </small>
+
                     <h2>SELECIONAR MISSÃO</h2>
                 </div>
 
-                <button id="close-missions">✕</button>
+                <button id="close-missions"
+                        aria-label="Fechar missões">
+                    ✕
+                </button>
 
             </header>
 
             <div class="screen-content">
 
                 <p>
-                    Conclua as operações para desbloquear
+                    Conclua as investigações para desbloquear
                     novos desafios de segurança.
                 </p>
 
@@ -109,6 +124,7 @@
                 </div>
 
                 <div id="missions-list"></div>
+
                 <p id="missions-error" role="status"></p>
 
             </div>
@@ -117,7 +133,97 @@
 
     </section>
 
-    <!-- CRÉDITOS -->
+
+    <!-- HISTORICO DE RELATORIOS -->
+
+    <section id="reports-screen"
+             class="screen-overlay" hidden>
+
+        <div class="screen-window reports-window"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="reports-title">
+
+            <header class="screen-header">
+
+                <div>
+
+                    <small class="tag">
+                        SOC // PERFORMANCE DATABASE
+                    </small>
+
+                    <h2 id="reports-title">
+                        RELATÓRIOS DE INVESTIGAÇÃO
+                    </h2>
+
+                </div>
+
+                <button id="close-reports"
+                        aria-label="Fechar relatórios">
+                    ✕
+                </button>
+
+            </header>
+
+            <div class="screen-content">
+
+                <div class="reports-summary">
+
+                    <div class="report-stat">
+
+                        <small>INVESTIGAÇÕES</small>
+
+                        <strong id="reports-count">
+                            0
+                        </strong>
+
+                    </div>
+
+                    <div class="report-stat">
+
+                        <small>MÉDIA GERAL</small>
+
+                        <strong id="reports-average">
+                            —
+                        </strong>
+
+                    </div>
+
+                    <div class="report-stat">
+
+                        <small>MELHOR PONTUAÇÃO</small>
+
+                        <strong id="reports-best">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="section-label">
+                    HISTÓRICO OPERACIONAL
+                </div>
+
+                <div id="reports-list"></div>
+
+                <p id="reports-message"
+                   role="status">
+                    Nenhum relatório disponível.
+                </p>
+
+            </div>
+
+            <footer class="inventory-footer">
+                SOC DATABASE // REGISTROS LOCAIS
+            </footer>
+
+        </div>
+
+    </section>
+
+
+    <!-- CREDITOS -->
 
     <section id="credits-screen"
              class="screen-overlay" hidden>
@@ -125,8 +231,13 @@
         <div class="screen-window credits-window">
 
             <header class="screen-header">
+
                 <h2>CRÉDITOS</h2>
-                <button id="close-credits">✕</button>
+
+                <button id="close-credits">
+                    ✕
+                </button>
+
             </header>
 
             <div class="screen-content">
@@ -139,11 +250,13 @@
                 </p>
 
                 <h3>DESENVOLVIMENTO</h3>
+
                 <p>João Moreira</p>
 
                 <h3>TECNOLOGIAS</h3>
 
                 <div class="technology-list">
+
                     <span>Python</span>
                     <span>Flask</span>
                     <span>SQLite</span>
@@ -151,7 +264,16 @@
                     <span>Phaser 3</span>
                     <span>HTML5</span>
                     <span>CSS3</span>
+
                 </div>
+
+                <h3>INVESTIGATION UPDATE</h3>
+
+                <p>
+                    Sistema de coleta, análise e correlação
+                    de evidências, diagnóstico de incidentes
+                    e avaliação de desempenho.
+                </p>
 
                 <p class="bot">
                     Todos os incidentes e dados apresentados
@@ -160,7 +282,7 @@
                 </p>
 
                 <small>
-                    VERSION 0.6.1 — PROJETO EM DESENVOLVIMENTO
+                    VERSION 0.7.0 — PROJETO EM DESENVOLVIMENTO
                 </small>
 
             </div>
@@ -169,7 +291,8 @@
 
     </section>
 
-    <!-- CONFIRMAÇÃO -->
+
+    <!-- CONFIRMACAO DE NOVO JOGO -->
 
     <section id="confirm-screen"
              class="screen-overlay" hidden>
@@ -177,14 +300,20 @@
         <div class="screen-window confirm-window">
 
             <header class="screen-header">
+
                 <h2>INICIAR NOVA CAMPANHA?</h2>
+
             </header>
 
             <div class="screen-content">
 
                 <p>
-                    Seu progresso, XP, missões e evidências
-                    serão reiniciados.
+                    Seu progresso, XP, missões, evidências
+                    e relatórios serão reiniciados.
+                </p>
+
+                <p class="reset-warning">
+                    Esta ação não poderá ser desfeita pelo jogo.
                 </p>
 
                 <div class="actions">
@@ -205,6 +334,7 @@
 
     </section>
 
+
     <!-- INTERFACE PRINCIPAL -->
 
     <div id="game-screen" hidden>
@@ -216,8 +346,13 @@
                 <div class="logo">◆</div>
 
                 <div>
+
                     <h1>CYBER DEFENSE AI</h1>
-                    <small>SECURITY OPERATIONS CENTER</small>
+
+                    <small>
+                        SECURITY OPERATIONS CENTER
+                    </small>
+
                 </div>
 
             </div>
@@ -225,8 +360,11 @@
             <div class="stats">
 
                 <div class="stat">
+
                     <small>NÍVEL</small>
+
                     <strong id="level">01</strong>
+
                 </div>
 
                 <div class="experience">
@@ -241,7 +379,9 @@
 
                 </div>
 
-                <button id="return-menu">☰ MENU</button>
+                <button id="return-menu">
+                    ☰ MENU
+                </button>
 
             </div>
 
@@ -270,15 +410,25 @@
                     <div class="controls">
 
                         <span>
+
                             <kbd>W</kbd>
                             <kbd>A</kbd>
                             <kbd>S</kbd>
                             <kbd>D</kbd> Mover
+
                         </span>
 
-                        <span><kbd>E</kbd> Interagir</span>
-                        <span><kbd>I</kbd> Inventário</span>
-                        <span><kbd>ESC</kbd> Fechar</span>
+                        <span>
+                            <kbd>E</kbd> Interagir
+                        </span>
+
+                        <span>
+                            <kbd>I</kbd> Inventário
+                        </span>
+
+                        <span>
+                            <kbd>ESC</kbd> Fechar
+                        </span>
 
                     </div>
 
@@ -288,11 +438,16 @@
 
                 </section>
 
+
+                <!-- PAINEL LATERAL -->
+
                 <aside class="sidebar">
 
                     <section class="panel">
 
-                        <small class="tag">MISSÃO ATUAL</small>
+                        <small class="tag">
+                            MISSÃO ATUAL
+                        </small>
 
                         <h2 id="current-operation">
                             Operação #0042
@@ -304,7 +459,8 @@
 
                         <p id="current-description"></p>
 
-                        <div class="danger" id="threat-status">
+                        <div class="danger"
+                             id="threat-status">
                             ▲ AMEAÇA DETECTADA
                         </div>
 
@@ -317,6 +473,9 @@
                         </button>
 
                     </section>
+
+
+                    <!-- EVIDENCIAS -->
 
                     <section class="panel">
 
@@ -334,11 +493,63 @@
                             <div id="sidebar-evidence-bar"></div>
                         </div>
 
+                        <p id="sidebar-investigation-status"
+                           class="investigation-status">
+
+                            INVESTIGAÇÃO BLOQUEADA
+
+                        </p>
+
                         <button id="open-inventory">
                             ▣ Inventário [I]
                         </button>
 
                     </section>
+
+
+                    <!-- DESEMPENHO -->
+
+                    <section class="panel performance-panel">
+
+                        <small class="tag">
+                            ANALYST PERFORMANCE
+                        </small>
+
+                        <h2>DESEMPENHO</h2>
+
+                        <div class="performance-grid">
+
+                            <div>
+
+                                <small>PONTUAÇÃO</small>
+
+                                <strong id="sidebar-score">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <small>RANK</small>
+
+                                <strong id="sidebar-grade">
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <button id="open-current-report"
+                                disabled>
+                            ▥ Ver relatório
+                        </button>
+
+                    </section>
+
+
+                    <!-- ASSISTENTE CYBER -->
 
                     <section class="panel">
 
@@ -353,8 +564,8 @@
                         </div>
 
                         <p id="bot-message">
-                            Olá, analista! Aproxime-se de mim
-                            para receber orientações.
+                            Olá, analista! Colete as evidências
+                            e investigue os incidentes.
                         </p>
 
                     </section>
@@ -364,15 +575,18 @@
             </div>
 
             <footer class="game-footer">
-                CYBER DEFENSE AI — V0.6.1 |
+
+                CYBER DEFENSE AI — V0.7.0 |
                 AMBIENTE SIMULADO — DADOS FICTÍCIOS
+
             </footer>
 
         </main>
 
     </div>
 
-    <!-- INVENTÁRIO -->
+
+    <!-- INVENTARIO -->
 
     <section id="inventory-screen"
              class="screen-overlay" hidden>
@@ -396,15 +610,18 @@
 
                 </div>
 
-                <button id="close-inventory">✕</button>
+                <button id="close-inventory">
+                    ✕
+                </button>
 
             </header>
 
             <div class="screen-content">
 
                 <p>
-                    Colete evidências nos ambientes
-                    para analisar o incidente atual.
+                    Colete as seis evidências disponíveis
+                    na central SOC e na sala de servidores
+                    para desbloquear a investigação.
                 </p>
 
                 <div class="inventory-progress">
@@ -425,21 +642,26 @@
                     Selecione uma evidência coletada.
                 </div>
 
-                <p id="inventory-message" role="status"></p>
+                <p id="inventory-message"
+                   role="status"></p>
 
             </div>
 
             <footer class="inventory-footer">
+
                 [I] Inventário | [ESC] Fechar
+
             </footer>
 
         </div>
 
     </section>
 
-    <!-- TERMINAL -->
 
-    <div id="mission" class="terminal-overlay" hidden>
+    <!-- TERMINAL DE INVESTIGACAO -->
+
+    <div id="mission"
+         class="terminal-overlay" hidden>
 
         <section class="terminal-window"
                  role="dialog"
@@ -464,44 +686,67 @@
 
                 </div>
 
-                <button id="close-terminal">✕</button>
+                <button id="close-terminal">
+                    ✕
+                </button>
 
             </header>
 
             <div class="terminal-content">
 
+
+                <!-- METRICAS -->
+
                 <div class="terminal-metrics">
 
                     <div class="metric">
+
                         <small id="metric-label"></small>
+
                         <strong id="metric-value"></strong>
+
                     </div>
 
                     <div class="metric">
+
                         <small>NÍVEL DE RISCO</small>
+
                         <strong id="risk-level"></strong>
+
                     </div>
 
                     <div class="metric">
+
                         <small>INTERVALO</small>
+
                         <strong id="metric-interval"></strong>
+
                     </div>
 
                 </div>
 
-                <div class="danger" id="terminal-alert">
+                <div class="danger"
+                     id="terminal-alert">
                     ▲ AMEAÇA DETECTADA
                 </div>
 
                 <p id="terminal-description"></p>
 
+
+                <!-- REGISTROS -->
+
                 <div class="section-label">
                     REGISTROS DE SEGURANÇA
                 </div>
 
-                <div id="terminal-logs" class="logs"></div>
+                <div id="terminal-logs"
+                     class="logs"></div>
 
-                <p class="bot" id="terminal-bot"></p>
+                <p class="bot"
+                   id="terminal-bot"></p>
+
+
+                <!-- COLETA DE EVIDENCIAS -->
 
                 <div class="section-label">
                     EVIDÊNCIAS DA OPERAÇÃO
@@ -511,16 +756,206 @@
                     0 / 6 evidências coletadas
                 </p>
 
-                <div class="section-label">
-                    SELECIONE UMA AÇÃO
+                <div class="inventory-track">
+                    <div id="terminal-evidence-bar"></div>
                 </div>
 
-                <div id="mission-actions" class="actions"></div>
 
-                <p id="result" role="status" aria-live="polite"></p>
+                <!-- INVESTIGACAO BLOQUEADA -->
+
+                <div id="investigation-lock"
+                     class="investigation-lock">
+
+                    <div class="lock-icon">
+                        ◈
+                    </div>
+
+                    <div>
+
+                        <h3>INVESTIGAÇÃO BLOQUEADA</h3>
+
+                        <p id="investigation-lock-message">
+
+                            Colete todas as seis evidências
+                            para iniciar a análise.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ETAPAS DA INVESTIGACAO -->
+
+                <section id="investigation-panel"
+                         class="investigation-panel"
+                         hidden>
+
+                    <div class="investigation-heading">
+
+                        <small class="tag">
+                            SOC // INCIDENT ANALYSIS
+                        </small>
+
+                        <h2>ANÁLISE DO INCIDENTE</h2>
+
+                    </div>
+
+                    <div class="investigation-steps">
+
+                        <div id="step-hypothesis"
+                             class="investigation-step active">
+
+                            <span>01</span>
+
+                            DIAGNÓSTICO
+
+                        </div>
+
+                        <div id="step-correlation"
+                             class="investigation-step">
+
+                            <span>02</span>
+
+                            CORRELAÇÃO
+
+                        </div>
+
+                        <div id="step-decision"
+                             class="investigation-step">
+
+                            <span>03</span>
+
+                            RESPOSTA
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ETAPA 1: HIPOTESE -->
+
+                    <section id="hypothesis-section"
+                             class="investigation-section">
+
+                        <div class="section-label">
+                            01 // FORMULE UMA HIPÓTESE
+                        </div>
+
+                        <p id="hypothesis-question"></p>
+
+                        <div id="hypothesis-options"
+                             class="hypothesis-options"
+                             role="group"
+                             aria-label="Hipóteses de investigação">
+                        </div>
+
+                    </section>
+
+
+                    <!-- ETAPA 2: CORRELACAO -->
+
+                    <section id="correlation-section"
+                             class="investigation-section">
+
+                        <div class="section-label">
+                            02 // CORRELACIONE AS EVIDÊNCIAS
+                        </div>
+
+                        <p>
+
+                            Selecione as três evidências
+                            que melhor sustentam sua hipótese.
+
+                        </p>
+
+                        <div class="correlation-counter">
+
+                            <span>
+                                EVIDÊNCIAS SELECIONADAS
+                            </span>
+
+                            <strong id="correlation-count">
+                                0 / 3
+                            </strong>
+
+                        </div>
+
+                        <div id="correlation-options"
+                             class="correlation-options"
+                             role="group"
+                             aria-label="Evidências para correlação">
+                        </div>
+
+                    </section>
+
+
+                    <!-- ETAPA 3: DECISAO -->
+
+                    <section id="decision-section"
+                             class="investigation-section">
+
+                        <div class="section-label">
+                            03 // RESPOSTA OPERACIONAL
+                        </div>
+
+                        <p>
+
+                            Escolha a ação mais adequada
+                            para responder ao incidente.
+
+                        </p>
+
+                        <div id="mission-actions"
+                             class="actions"></div>
+
+                    </section>
+
+
+                    <!-- CONFIRMACAO -->
+
+                    <div class="investigation-submit">
+
+                        <p id="investigation-message"
+                           role="status"
+                           aria-live="polite">
+
+                            Complete todas as etapas
+                            da investigação.
+
+                        </p>
+
+                        <button id="submit-investigation"
+                                class="primary-action"
+                                disabled>
+
+                            ◆ CONCLUIR INVESTIGAÇÃO
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- RESULTADO -->
+
+                <p id="result"
+                   role="status"
+                   aria-live="polite"></p>
+
+                <button id="view-terminal-report"
+                        hidden>
+
+                    ▥ VISUALIZAR RELATÓRIO
+
+                </button>
 
                 <button id="next-mission" hidden>
+
                     PRÓXIMA MISSÃO ▶
+
                 </button>
 
             </div>
@@ -528,7 +963,9 @@
             <footer class="terminal-footer">
 
                 <button id="reset">
+
                     ↻ Reiniciar missão
+
                 </button>
 
                 <span>[ESC] Fechar terminal</span>
@@ -539,12 +976,340 @@
 
     </div>
 
+
+    <!-- RELATORIO FINAL DA INVESTIGACAO -->
+
+    <section id="report-screen"
+             class="screen-overlay"
+             hidden>
+
+        <div class="screen-window report-window"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="report-title">
+
+            <header class="screen-header">
+
+                <div>
+
+                    <small class="tag">
+                        SOC // INVESTIGATION REPORT
+                    </small>
+
+                    <h2 id="report-title">
+                        RELATÓRIO DE INVESTIGAÇÃO
+                    </h2>
+
+                    <small id="report-code"></small>
+
+                </div>
+
+                <button id="close-report"
+                        aria-label="Fechar relatório">
+
+                    ✕
+
+                </button>
+
+            </header>
+
+            <div class="screen-content">
+
+
+                <!-- RESULTADO PRINCIPAL -->
+
+                <div class="report-hero">
+
+                    <div class="report-rank">
+
+                        <small>CLASSIFICAÇÃO</small>
+
+                        <strong id="report-grade">
+                            —
+                        </strong>
+
+                    </div>
+
+                    <div class="report-score-box">
+
+                        <small>PONTUAÇÃO FINAL</small>
+
+                        <div class="report-score-value">
+
+                            <strong id="report-score">
+                                0
+                            </strong>
+
+                            <span>/ 100</span>
+
+                        </div>
+
+                        <div class="report-score-track">
+
+                            <div id="report-score-bar"></div>
+
+                        </div>
+
+                        <p id="report-grade-label"></p>
+
+                    </div>
+
+                </div>
+
+                <div id="report-threat-status"
+                     class="report-threat-status">
+                </div>
+
+
+                <!-- RESUMO -->
+
+                <div class="report-meta">
+
+                    <div>
+
+                        <small>OPERAÇÃO</small>
+
+                        <strong id="report-mission"></strong>
+
+                    </div>
+
+                    <div>
+
+                        <small>XP RECEBIDO</small>
+
+                        <strong id="report-xp">
+                            +0 XP
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <small>EVIDÊNCIAS</small>
+
+                        <strong id="report-evidence-count">
+                            0 / 6
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DETALHAMENTO DE PONTOS -->
+
+                <div class="section-label">
+                    AVALIAÇÃO DE DESEMPENHO
+                </div>
+
+                <div class="report-breakdown">
+
+                    <div class="report-breakdown-item">
+
+                        <div>
+
+                            <span>Coleta de evidências</span>
+
+                            <strong id="report-evidence-score">
+                                0 / 20
+                            </strong>
+
+                        </div>
+
+                        <div class="report-progress-track">
+
+                            <div id="report-evidence-bar"></div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-breakdown-item">
+
+                        <div>
+
+                            <span>Diagnóstico</span>
+
+                            <strong id="report-diagnosis-score">
+                                0 / 30
+                            </strong>
+
+                        </div>
+
+                        <div class="report-progress-track">
+
+                            <div id="report-diagnosis-bar"></div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-breakdown-item">
+
+                        <div>
+
+                            <span>Correlação de evidências</span>
+
+                            <strong id="report-correlation-score">
+                                0 / 20
+                            </strong>
+
+                        </div>
+
+                        <div class="report-progress-track">
+
+                            <div id="report-correlation-bar"></div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-breakdown-item">
+
+                        <div>
+
+                            <span>Resposta operacional</span>
+
+                            <strong id="report-decision-score">
+                                0 / 30
+                            </strong>
+
+                        </div>
+
+                        <div class="report-progress-track">
+
+                            <div id="report-decision-bar"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DIAGNOSTICO -->
+
+                <div class="section-label">
+                    RESULTADO DO DIAGNÓSTICO
+                </div>
+
+                <div class="report-detail">
+
+                    <small>HIPÓTESE SELECIONADA</small>
+
+                    <p id="report-hypothesis"></p>
+
+                    <small>AVALIAÇÃO</small>
+
+                    <p id="report-hypothesis-status"></p>
+
+                    <small>HIPÓTESE ESPERADA</small>
+
+                    <p id="report-correct-hypothesis"></p>
+
+                    <small>EXPLICAÇÃO TÉCNICA</small>
+
+                    <p id="report-explanation"></p>
+
+                </div>
+
+
+                <!-- EVIDENCIAS -->
+
+                <div class="section-label">
+                    CORRELAÇÃO DE EVIDÊNCIAS
+                </div>
+
+                <div id="report-evidence-list"
+                     class="report-evidence-list">
+                </div>
+
+
+                <!-- DECISAO -->
+
+                <div class="section-label">
+                    RESPOSTA AO INCIDENTE
+                </div>
+
+                <div class="report-detail">
+
+                    <small>AÇÃO SELECIONADA</small>
+
+                    <p id="report-decision"></p>
+
+                    <small>RESULTADO</small>
+
+                    <p id="report-decision-message"></p>
+
+                </div>
+
+
+                <!-- FEEDBACK DO CYBER -->
+
+                <div class="report-cyber">
+
+                    <div class="robot-avatar">
+                        [ ◉_◉ ]
+                    </div>
+
+                    <div>
+
+                        <small class="tag">
+                            CYBER // PERFORMANCE ANALYSIS
+                        </small>
+
+                        <h3>FEEDBACK DO ANALISTA</h3>
+
+                        <p id="report-feedback"></p>
+
+                    </div>
+
+                </div>
+
+                <p id="report-created-at"
+                   class="report-timestamp">
+                </p>
+
+            </div>
+
+            <footer class="report-footer">
+
+                <button id="report-back">
+
+                    ◀ VOLTAR
+
+                </button>
+
+                <button id="report-next"
+                        class="primary-action"
+                        hidden>
+
+                    PRÓXIMA MISSÃO ▶
+
+                </button>
+
+            </footer>
+
+        </div>
+
+    </section>
+
+
+    <!-- NOTIFICACOES -->
+
     <div id="evidence-notification"
-         role="status" hidden></div>
+         role="status"
+         aria-live="polite"
+         hidden>
+    </div>
+
+
+    <!-- SCRIPTS -->
 
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 
-    <script src="{{ url_for('static', filename='js/game.js', v='061') }}"></script>
+    <script src="{{ url_for('static', filename='js/game.js', v='070') }}"></script>
 
 </body>
+
 </html>

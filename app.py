@@ -1,18 +1,23 @@
 
 from flask import Flask, jsonify, render_template, request
 from pathlib import Path
+from contextlib import contextmanager
 import sqlite3
 import os
+import json
 
 app = Flask(__name__)
 app.json.ensure_ascii = False
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-before-deployment")
+app.secret_key = os.environ.get(
+    "SECRET_KEY", "dev-only-change-before-deployment"
+)
 
+VERSION = "0.7.0"
 DB = Path(__file__).with_name("game.db")
 
 
 # ==========================================
-# MISSÕES
+# MISSOES
 # ==========================================
 
 def create_mission(
@@ -57,12 +62,18 @@ MISSIONS = {
         ],
         "Existem indícios de credenciais comprometidas.",
         [
-            ("investigate", "Investigar conta",
-             "Você confirmou uma sessão suspeita e preservou evidências.", 30),
-            ("block", "Revogar sessão",
-             "A sessão suspeita foi revogada no ambiente simulado.", 20),
-            ("ignore", "Ignorar alerta",
-             "O alerta foi encerrado sem evidências suficientes.", 0)
+            (
+                "investigate", "Investigar conta",
+                "Você confirmou uma sessão suspeita e preservou evidências.", 30
+            ),
+            (
+                "block", "Revogar sessão",
+                "A sessão suspeita foi revogada no ambiente simulado.", 20
+            ),
+            (
+                "ignore", "Ignorar alerta",
+                "O alerta foi encerrado sem evidências suficientes.", 0
+            )
         ]
     ),
 
@@ -79,12 +90,18 @@ MISSIONS = {
         ],
         "Verifique o remetente, os links e os usuários afetados.",
         [
-            ("investigate", "Analisar e isolar mensagens",
-             "Você identificou a campanha de phishing e isolou as mensagens suspeitas.", 50),
-            ("block", "Bloquear remetente",
-             "O remetente foi bloqueado, mas ainda é necessário avaliar os usuários afetados.", 25),
-            ("ignore", "Ignorar mensagens",
-             "Os usuários permaneceram expostos à campanha simulada.", 0)
+            (
+                "investigate", "Analisar e isolar mensagens",
+                "Você identificou a campanha de phishing e isolou as mensagens suspeitas.", 50
+            ),
+            (
+                "block", "Bloquear remetente",
+                "O remetente foi bloqueado, mas ainda é necessário avaliar os usuários afetados.", 25
+            ),
+            (
+                "ignore", "Ignorar mensagens",
+                "Os usuários permaneceram expostos à campanha simulada.", 0
+            )
         ]
     ),
 
@@ -101,12 +118,18 @@ MISSIONS = {
         ],
         "Priorize a contenção da estação e a preservação das evidências.",
         [
-            ("investigate", "Isolar e investigar estação",
-             "A estação foi isolada e as evidências foram preservadas.", 75),
-            ("block", "Bloquear processo",
-             "O processo foi interrompido, mas a investigação ficou incompleta.", 35),
-            ("ignore", "Ignorar detecção",
-             "A ameaça simulada permaneceu ativa.", 0)
+            (
+                "investigate", "Isolar e investigar estação",
+                "A estação foi isolada e as evidências foram preservadas.", 75
+            ),
+            (
+                "block", "Bloquear processo",
+                "O processo foi interrompido, mas a investigação ficou incompleta.", 35
+            ),
+            (
+                "ignore", "Ignorar detecção",
+                "A ameaça simulada permaneceu ativa.", 0
+            )
         ]
     ),
 
@@ -123,12 +146,18 @@ MISSIONS = {
         ],
         "Correlacione os registros de acesso com as transferências de dados.",
         [
-            ("investigate", "Conter e investigar vazamento",
-             "Você conteve a transferência e preservou os registros do incidente.", 100),
-            ("block", "Bloquear transferência",
-             "A transferência foi interrompida, mas o alcance do incidente não foi avaliado.", 50),
-            ("ignore", "Ignorar transferência",
-             "O vazamento simulado não foi contido.", 0)
+            (
+                "investigate", "Conter e investigar vazamento",
+                "Você conteve a transferência e preservou os registros do incidente.", 100
+            ),
+            (
+                "block", "Bloquear transferência",
+                "A transferência foi interrompida, mas o alcance do incidente não foi avaliado.", 50
+            ),
+            (
+                "ignore", "Ignorar transferência",
+                "O vazamento simulado não foi contido.", 0
+            )
         ]
     ),
 
@@ -145,14 +174,106 @@ MISSIONS = {
         ],
         "Isole os sistemas afetados, preserve evidências e avalie backups seguros.",
         [
-            ("investigate", "Ativar resposta a incidentes",
-             "Você iniciou a contenção, preservou evidências e planejou a recuperação.", 150),
-            ("block", "Isolar sistemas afetados",
-             "Os sistemas foram isolados, mas a recuperação ainda precisa ser planejada.", 75),
-            ("ignore", "Ignorar incidente",
-             "O ransomware simulado continuou comprometendo a operação.", 0)
+            (
+                "investigate", "Ativar resposta a incidentes",
+                "Você iniciou a contenção, preservou evidências e planejou a recuperação.", 150
+            ),
+            (
+                "block", "Isolar sistemas afetados",
+                "Os sistemas foram isolados, mas a recuperação ainda precisa ser planejada.", 75
+            ),
+            (
+                "ignore", "Ignorar incidente",
+                "O ransomware simulado continuou comprometendo a operação.", 0
+            )
         ]
     )
+}
+
+
+# ==========================================
+# SISTEMA DE INVESTIGACAO - V0.7.0
+# ==========================================
+
+INVESTIGATIONS = {
+    1: {
+        "question": "Qual hipótese melhor explica os registros de autenticação?",
+        "options": {
+            "a": "Falha temporária de conexão",
+            "b": "Possível comprometimento de credenciais",
+            "c": "Atualização programada do sistema"
+        },
+        "correct": "b",
+        "key_evidence": ["logs", "ip", "file"],
+        "explanation": (
+            "As falhas consecutivas, seguidas de autenticação "
+            "bem-sucedida e acesso sensível, indicam possível "
+            "comprometimento de credenciais."
+        )
+    },
+
+    2: {
+        "question": "Qual ameaça está associada às mensagens recebidas?",
+        "options": {
+            "a": "Campanha de phishing",
+            "b": "Falha no servidor de e-mails",
+            "c": "Manutenção da rede interna"
+        },
+        "correct": "a",
+        "key_evidence": ["email", "credentials", "ip"],
+        "explanation": (
+            "O remetente não verificado, o link suspeito e "
+            "os cliques registrados indicam uma campanha de phishing."
+        )
+    },
+
+    3: {
+        "question": "Qual hipótese explica o comportamento da estação?",
+        "options": {
+            "a": "Atualização legítima de software",
+            "b": "Falha física do monitor",
+            "c": "Possível infecção por malware"
+        },
+        "correct": "c",
+        "key_evidence": ["logs", "email", "credentials"],
+        "explanation": (
+            "A execução de arquivo desconhecido, o processo "
+            "não autorizado e a conexão externa anormal "
+            "indicam possível infecção por malware."
+        )
+    },
+
+    4: {
+        "question": "Qual incidente os registros indicam?",
+        "options": {
+            "a": "Backup autorizado",
+            "b": "Possível exfiltração de dados",
+            "c": "Falha de autenticação local"
+        },
+        "correct": "b",
+        "key_evidence": ["logs", "email", "credentials"],
+        "explanation": (
+            "O acesso a dados confidenciais, a transferência "
+            "anormal e o destino desconhecido indicam "
+            "possível exfiltração de dados."
+        )
+    },
+
+    5: {
+        "question": "Qual ameaça explica a criptografia dos arquivos?",
+        "options": {
+            "a": "Ataque de ransomware",
+            "b": "Compactação autorizada de arquivos",
+            "c": "Falha de conexão com a internet"
+        },
+        "correct": "a",
+        "key_evidence": ["logs", "email", "credentials"],
+        "explanation": (
+            "A alteração massiva de arquivos, a atividade "
+            "de criptografia e as estações afetadas "
+            "indicam um incidente de ransomware."
+        )
+    }
 }
 
 
@@ -160,10 +281,21 @@ MISSIONS = {
 # BANCO DE DADOS
 # ==========================================
 
+@contextmanager
 def connect():
     db = sqlite3.connect(DB, timeout=10)
     db.row_factory = sqlite3.Row
-    return db
+
+    try:
+        yield db
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+    finally:
+        db.close()
 
 
 def init_db():
@@ -209,6 +341,29 @@ def init_db():
                 evidence_id TEXT NOT NULL,
                 collected_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (player, mission_id, evidence_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS investigation_reports (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player TEXT NOT NULL,
+                mission_id INTEGER NOT NULL,
+                hypothesis TEXT NOT NULL,
+                hypothesis_correct INTEGER NOT NULL,
+                selected_evidence TEXT NOT NULL,
+                evidence_count INTEGER NOT NULL,
+                evidence_score INTEGER NOT NULL,
+                correlation_score INTEGER NOT NULL,
+                diagnosis_score INTEGER NOT NULL,
+                decision_score INTEGER NOT NULL,
+                choice TEXT NOT NULL,
+                score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 100),
+                grade TEXT NOT NULL,
+                threat_status TEXT NOT NULL,
+                xp INTEGER NOT NULL,
+                feedback TEXT NOT NULL,
+                report_json TEXT NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (player, mission_id)
             );
         """)
 
@@ -290,19 +445,31 @@ def get_status(db):
         for item in progress.values()
     )
 
+    stats = db.execute("""
+        SELECT COUNT(*) AS total,
+               AVG(score) AS average,
+               MAX(score) AS best
+        FROM investigation_reports
+        WHERE player = 'local'
+    """).fetchone()
+
     return {
+        "version": VERSION,
         "xp": xp,
         "level": xp // 100 + 1,
         "current_mission": current,
         "completed": bool(progress[current]["completed"]),
         "completed_count": completed,
         "total_missions": len(MISSIONS),
-        "campaign_completed": completed == len(MISSIONS)
+        "campaign_completed": completed == len(MISSIONS),
+        "reports_count": stats["total"],
+        "average_score": round(stats["average"] or 0, 1),
+        "best_score": stats["best"] or 0
     }
 
 
 # ==========================================
-# INVENTÁRIO DE EVIDÊNCIAS
+# INVENTARIO DE EVIDENCIAS
 # ==========================================
 
 EVIDENCE_TYPES = [
@@ -323,11 +490,13 @@ def evidence_catalog(mission_id):
     for evidence_id, name, room, index in EVIDENCE_TYPES:
 
         if index is None:
+
             content = (
                 f"{mission['metric_label']}: "
                 f"{mission['metric_value']} | "
                 f"Intervalo: {mission['interval']}"
             )
+
         else:
             content = mission["logs"][index][0]
 
@@ -366,16 +535,228 @@ def get_inventory(db, mission_id):
         if not item["collected"]:
             item["description"] = None
 
+    count = sum(item["collected"] for item in items)
+
     return {
         "mission_id": mission_id,
         "items": items,
-        "collected": sum(item["collected"] for item in items),
-        "total": len(items)
+        "collected": count,
+        "total": len(items),
+        "ready": count == len(items)
     }
 
 
 # ==========================================
-# ROTAS
+# AVALIACAO DE DESEMPENHO
+# ==========================================
+
+def get_grade(score):
+
+    if score >= 90:
+        return "S"
+
+    if score >= 80:
+        return "A"
+
+    if score >= 70:
+        return "B"
+
+    if score >= 60:
+        return "C"
+
+    return "D"
+
+
+def generate_feedback(
+    score, correct, choice, correlation_score
+):
+
+    if score == 100:
+        return (
+            "Excelente trabalho, analista. Você identificou "
+            "a ameaça, correlacionou as evidências corretamente "
+            "e selecionou a resposta operacional adequada."
+        )
+
+    messages = []
+
+    if not correct:
+        messages.append(
+            "O diagnóstico precisa ser revisado."
+        )
+
+    if correlation_score < 20:
+        messages.append(
+            "Revise a relação entre as evidências "
+            "e a hipótese apresentada."
+        )
+
+    if choice == "block":
+        messages.append(
+            "A resposta inicial foi útil, mas a "
+            "investigação e a contenção precisam ser ampliadas."
+        )
+
+    elif choice == "ignore":
+        messages.append(
+            "Ignorar o incidente manteve a organização exposta."
+        )
+
+    if not messages:
+        messages.append(
+            "Bom trabalho, analista. Continue aprimorando "
+            "suas técnicas de investigação."
+        )
+
+    return " ".join(messages)
+
+
+def get_report(db, mission_id):
+
+    row = db.execute("""
+        SELECT report_json, created_at
+        FROM investigation_reports
+        WHERE player = 'local'
+        AND mission_id = ?
+    """, (mission_id,)).fetchone()
+
+    if row is None:
+        return None
+
+    report = json.loads(row["report_json"])
+    report["created_at"] = row["created_at"]
+
+    return report
+
+
+def evaluate_investigation(
+    mission_id, hypothesis, selected_evidence,
+    choice, inventory
+):
+
+    mission = MISSIONS[mission_id]
+    investigation = INVESTIGATIONS[mission_id]
+
+    correct = hypothesis == investigation["correct"]
+
+    evidence_score = 20
+
+    diagnosis_score = 30 if correct else 0
+
+    expected = set(investigation["key_evidence"])
+    selected = set(selected_evidence)
+
+    matches = len(expected.intersection(selected))
+
+    correlation_score = round(
+        20 * matches / len(expected)
+    )
+
+    decision_score = {
+        "investigate": 30,
+        "block": 15,
+        "ignore": 0
+    }[choice]
+
+    score = (
+        evidence_score
+        + diagnosis_score
+        + correlation_score
+        + decision_score
+    )
+
+    threat_status = {
+        "investigate": "RESPOSTA ADEQUADA",
+        "block": "RESPOSTA PARCIAL",
+        "ignore": "AMEAÇA NÃO TRATADA"
+    }[choice]
+
+    result = mission["choices"][choice]
+
+    feedback = generate_feedback(
+        score, correct, choice, correlation_score
+    )
+
+    return {
+        "version": VERSION,
+        "mission_id": mission_id,
+        "code": mission["code"],
+        "title": mission["title"],
+        "score": score,
+        "grade": get_grade(score),
+        "hypothesis": hypothesis,
+        "hypothesis_label": investigation["options"][hypothesis],
+        "hypothesis_correct": correct,
+        "correct_hypothesis": investigation["options"][
+            investigation["correct"]
+        ],
+        "explanation": investigation["explanation"],
+        "selected_evidence": selected_evidence,
+        "correct_evidence": investigation["key_evidence"],
+        "evidence_count": inventory["collected"],
+        "evidence_total": inventory["total"],
+        "evidence_score": evidence_score,
+        "diagnosis_score": diagnosis_score,
+        "correlation_score": correlation_score,
+        "decision_score": decision_score,
+        "choice": choice,
+        "decision_label": result["label"],
+        "decision_message": result["message"],
+        "threat_status": threat_status,
+        "xp": result["xp"],
+        "feedback": feedback,
+        "evidences": inventory["items"]
+    }
+
+
+def save_report(db, report):
+
+    db.execute("""
+        INSERT INTO investigation_reports (
+            player,
+            mission_id,
+            hypothesis,
+            hypothesis_correct,
+            selected_evidence,
+            evidence_count,
+            evidence_score,
+            correlation_score,
+            diagnosis_score,
+            decision_score,
+            choice,
+            score,
+            grade,
+            threat_status,
+            xp,
+            feedback,
+            report_json
+        )
+        VALUES (
+            'local', ?, ?, ?, ?, ?, ?, ?, ?,
+            ?, ?, ?, ?, ?, ?, ?, ?
+        )
+    """, (
+        report["mission_id"],
+        report["hypothesis"],
+        int(report["hypothesis_correct"]),
+        json.dumps(report["selected_evidence"]),
+        report["evidence_count"],
+        report["evidence_score"],
+        report["correlation_score"],
+        report["diagnosis_score"],
+        report["decision_score"],
+        report["choice"],
+        report["score"],
+        report["grade"],
+        report["threat_status"],
+        report["xp"],
+        report["feedback"],
+        json.dumps(report, ensure_ascii=False)
+    ))
+
+
+# ==========================================
+# ROTAS PRINCIPAIS
 # ==========================================
 
 @app.get("/")
@@ -397,19 +778,31 @@ def list_missions():
 
         progress = get_progress(db)
 
-        return jsonify([
-            {
+        missions = []
+
+        for mission_id, mission in MISSIONS.items():
+
+            report = get_report(db, mission_id)
+
+            missions.append({
                 "id": mission_id,
                 "code": mission["code"],
                 "title": mission["title"],
                 "difficulty": mission["difficulty"],
                 "risk": mission["risk"],
-                "completed": bool(progress[mission_id]["completed"]),
-                "unlocked": is_unlocked(mission_id, progress),
-                "xp": progress[mission_id]["xp"]
-            }
-            for mission_id, mission in MISSIONS.items()
-        ])
+                "completed": bool(
+                    progress[mission_id]["completed"]
+                ),
+                "unlocked": is_unlocked(
+                    mission_id, progress
+                ),
+                "xp": progress[mission_id]["xp"],
+                "score": report["score"] if report else None,
+                "grade": report["grade"] if report else None,
+                "has_report": report is not None
+            })
+
+        return jsonify(missions)
 
 
 @app.get("/api/missions/<int:mission_id>")
@@ -436,6 +829,31 @@ def mission_details(mission_id):
             progress[mission_id]["completed"]
         )
 
+        inventory = get_inventory(db, mission_id)
+
+        mission["evidence_ready"] = inventory["ready"]
+
+        # Oculta registros ainda não coletados.
+        visible_logs = []
+
+        for item in inventory["items"]:
+
+            if item["collected"] and item["id"] != "network":
+
+                index = next(
+                    entry[3]
+                    for entry in EVIDENCE_TYPES
+                    if entry[0] == item["id"]
+                )
+
+                visible_logs.append(
+                    MISSIONS[mission_id]["logs"][index]
+                )
+
+        mission["logs"] = visible_logs
+
+        mission["report"] = get_report(db, mission_id)
+
         return jsonify(mission)
 
 
@@ -460,15 +878,56 @@ def select_mission(mission_id):
         return jsonify(get_status(db))
 
 
+# ==========================================
+# ROTAS DE INVESTIGACAO
+# ==========================================
+
+@app.get("/api/investigation")
+def investigation_details():
+
+    with connect() as db:
+
+        status_data = get_status(db)
+        mission_id = status_data["current_mission"]
+
+        inventory = get_inventory(db, mission_id)
+
+        investigation = INVESTIGATIONS[mission_id]
+
+        ready = inventory["ready"]
+
+        return jsonify({
+            "mission_id": mission_id,
+            "ready": ready,
+            "completed": status_data["completed"],
+            "collected": inventory["collected"],
+            "total": inventory["total"],
+            "question": (
+                investigation["question"] if ready else None
+            ),
+            "hypotheses": [
+                {"id": key, "label": value}
+                for key, value
+                in investigation["options"].items()
+            ] if ready else [],
+            "required_selection": 3,
+            "evidences": inventory["items"],
+            "report": get_report(db, mission_id)
+        })
+
+
 @app.post("/api/decision")
+@app.post("/api/investigation/submit")
 def decision():
 
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
         return jsonify(error="Dados inválidos."), 400
 
     choice = data.get("choice")
+    hypothesis = data.get("hypothesis")
+    selected_evidence = data.get("selected_evidence")
 
     with connect() as db:
 
@@ -480,31 +939,166 @@ def decision():
         if status_data["completed"]:
             return jsonify(error="Missão já concluída."), 409
 
+        if data.get("mission_id") != mission_id:
+            return jsonify(
+                error="Informe a missão atual."
+            ), 409
+
         choices = MISSIONS[mission_id]["choices"]
 
         if not isinstance(choice, str) or choice not in choices:
             return jsonify(error="Decisão inválida."), 400
 
-        result = choices[choice]
+        inventory = get_inventory(db, mission_id)
+
+        if not inventory["ready"]:
+            return jsonify(
+                error="Colete todas as seis evidências antes de concluir a investigação.",
+                collected=inventory["collected"],
+                total=inventory["total"]
+            ), 409
+
+        investigation = INVESTIGATIONS[mission_id]
+
+        if (
+            not isinstance(hypothesis, str)
+            or hypothesis not in investigation["options"]
+        ):
+            return jsonify(
+                error="Selecione uma hipótese de investigação."
+            ), 400
+
+        if (
+            not isinstance(selected_evidence, list)
+            or len(selected_evidence) != 3
+            or not all(
+                isinstance(item, str)
+                for item in selected_evidence
+            )
+        ):
+            return jsonify(
+                error="Selecione exatamente três evidências."
+            ), 400
+
+        if len(set(selected_evidence)) != 3:
+            return jsonify(
+                error="Não selecione evidências duplicadas."
+            ), 400
+
+        collected_ids = {
+            item["id"]
+            for item in inventory["items"]
+            if item["collected"]
+        }
+
+        if not set(selected_evidence).issubset(collected_ids):
+            return jsonify(
+                error="Evidência inválida ou não coletada."
+            ), 400
+
+        report = evaluate_investigation(
+            mission_id,
+            hypothesis,
+            selected_evidence,
+            choice,
+            inventory
+        )
+
+        save_report(db, report)
 
         db.execute("""
             UPDATE mission_progress
             SET completed = 1, xp = ?, choice = ?
-            WHERE player = 'local' AND mission_id = ?
-        """, (result["xp"], choice, mission_id))
+            WHERE player = 'local'
+            AND mission_id = ?
+        """, (report["xp"], choice, mission_id))
 
         db.execute("""
             INSERT INTO decision_history
             (player, mission_id, choice, xp)
             VALUES ('local', ?, ?, ?)
-        """, (mission_id, choice, result["xp"]))
+        """, (mission_id, choice, report["xp"]))
 
         return jsonify({
-            "message": result["message"],
-            "xp": result["xp"],
+            "message": report["decision_message"],
+            "xp": report["xp"],
+            "score": report["score"],
+            "grade": report["grade"],
+            "report": get_report(db, mission_id),
             "status": get_status(db)
         })
 
+
+# ==========================================
+# RELATORIOS
+# ==========================================
+
+@app.get("/api/reports")
+def list_reports():
+
+    with connect() as db:
+
+        rows = db.execute("""
+            SELECT mission_id, score, grade, xp,
+                   threat_status, created_at
+            FROM investigation_reports
+            WHERE player = 'local'
+            ORDER BY mission_id
+        """).fetchall()
+
+        reports = []
+
+        for row in rows:
+
+            item = dict(row)
+
+            item["title"] = MISSIONS[
+                item["mission_id"]
+            ]["title"]
+
+            reports.append(item)
+
+        return jsonify(reports)
+
+
+@app.get("/api/reports/current")
+def current_report():
+
+    with connect() as db:
+
+        mission_id = get_status(db)["current_mission"]
+
+        report = get_report(db, mission_id)
+
+        if report is None:
+            return jsonify(
+                error="Nenhum relatório disponível."
+            ), 404
+
+        return jsonify(report)
+
+
+@app.get("/api/reports/<int:mission_id>")
+def mission_report(mission_id):
+
+    if mission_id not in MISSIONS:
+        return jsonify(error="Missão inválida."), 404
+
+    with connect() as db:
+
+        report = get_report(db, mission_id)
+
+        if report is None:
+            return jsonify(
+                error="Relatório não encontrado."
+            ), 404
+
+        return jsonify(report)
+
+
+# ==========================================
+# NOVO JOGO E RESET
+# ==========================================
 
 @app.post("/api/new-game")
 def new_game():
@@ -535,6 +1129,11 @@ def new_game():
         """)
 
         db.execute("""
+            DELETE FROM investigation_reports
+            WHERE player = 'local'
+        """)
+
+        db.execute("""
             UPDATE progress SET xp = 0, completed = 0
             WHERE player = 'local'
         """)
@@ -554,21 +1153,42 @@ def reset():
         db.execute("""
             UPDATE mission_progress
             SET completed = 0, xp = 0, choice = NULL
-            WHERE player = 'local' AND mission_id >= ?
+            WHERE player = 'local'
+            AND mission_id >= ?
         """, (mission_id,))
 
         db.execute("""
             DELETE FROM decision_history
-            WHERE player = 'local' AND mission_id >= ?
+            WHERE player = 'local'
+            AND mission_id >= ?
         """, (mission_id,))
 
         db.execute("""
             DELETE FROM evidence_inventory
-            WHERE player = 'local' AND mission_id >= ?
+            WHERE player = 'local'
+            AND mission_id >= ?
         """, (mission_id,))
+
+        db.execute("""
+            DELETE FROM investigation_reports
+            WHERE player = 'local'
+            AND mission_id >= ?
+        """, (mission_id,))
+
+        if mission_id == 1:
+
+            db.execute("""
+                UPDATE progress
+                SET xp = 0, completed = 0
+                WHERE player = 'local'
+            """)
 
         return jsonify(get_status(db))
 
+
+# ==========================================
+# HISTORICO
+# ==========================================
 
 @app.get("/api/history")
 def history():
@@ -584,6 +1204,10 @@ def history():
         return jsonify([dict(row) for row in rows])
 
 
+# ==========================================
+# ROTAS DE EVIDENCIAS
+# ==========================================
+
 @app.get("/api/evidence")
 def list_evidence():
 
@@ -591,13 +1215,15 @@ def list_evidence():
 
         mission_id = get_status(db)["current_mission"]
 
-        return jsonify(get_inventory(db, mission_id))
+        return jsonify(
+            get_inventory(db, mission_id)
+        )
 
 
 @app.post("/api/evidence/collect")
 def collect_evidence():
 
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
         return jsonify(error="Dados inválidos."), 400
@@ -606,10 +1232,19 @@ def collect_evidence():
 
         db.execute("BEGIN IMMEDIATE")
 
-        mission_id = get_status(db)["current_mission"]
+        status_data = get_status(db)
+
+        mission_id = status_data["current_mission"]
+
+        if status_data["completed"]:
+            return jsonify(
+                error="Missão já concluída."
+            ), 409
 
         if data.get("mission_id") != mission_id:
-            return jsonify(error="A missão atual foi alterada."), 409
+            return jsonify(
+                error="A missão atual foi alterada."
+            ), 409
 
         evidence = next(
             (
@@ -631,26 +1266,40 @@ def collect_evidence():
             VALUES ('local', ?, ?)
         """, (mission_id, evidence["id"]))
 
+        inventory = get_inventory(db, mission_id)
+
+        message = (
+            "Evidência coletada!"
+            if cursor.rowcount
+            else "Evidência já coletada."
+        )
+
+        if inventory["ready"]:
+            message += " Investigação disponível!"
+
         return jsonify({
-            "message": (
-                "Evidência coletada!"
-                if cursor.rowcount
-                else "Evidência já coletada."
-            ),
-            "inventory": get_inventory(db, mission_id)
+            "message": message,
+            "inventory": inventory,
+            "investigation_ready": inventory["ready"]
         })
 
 
 # ==========================================
-# INICIALIZAÇÃO
+# INICIALIZACAO
 # ==========================================
 
 init_db()
 
 if __name__ == "__main__":
 
+    print("=" * 50)
+    print(f"CYBER DEFENSE AI - V{VERSION}")
+    print("Sistema de investigação inicializado.")
+    print("=" * 50)
+
     app.run(
         host="127.0.0.1",
         port=5000,
         debug=True
     )
+    

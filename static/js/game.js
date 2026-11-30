@@ -2391,3 +2391,1488 @@ if (document.readyState === "loading") {
 
     initialize();
 }
+
+/* ==========================================
+   CYBER DEFENSE AI - V0.7.0
+   INVESTIGATION UPDATE
+========================================== */
+
+let investigationData = null;
+let selectedHypothesis = null;
+let selectedEvidence = new Set();
+let selectedDecision = null;
+let currentReport = null;
+let displayedReport = null;
+
+const gradeLabels = {
+    S: "DESEMPENHO EXCEPCIONAL",
+    A: "DESEMPENHO AVANÇADO",
+    B: "BOM DESEMPENHO",
+    C: "DESEMPENHO REGULAR",
+    D: "NECESSITA APRIMORAMENTO"
+};
+
+
+/* ==========================================
+   FUNÇÕES AUXILIARES
+========================================== */
+
+function setProgress(selector, value) {
+
+    const element = $(selector);
+
+    if (element) {
+        element.style.width =
+            `${Math.max(0, Math.min(100, value))}%`;
+    }
+}
+
+function setGrade(selector, grade) {
+
+    const element = $(selector);
+
+    if (!element) return;
+
+    element.classList.remove(
+        "grade-s",
+        "grade-a",
+        "grade-b",
+        "grade-c",
+        "grade-d"
+    );
+
+    element.textContent = grade || "—";
+
+    if (grade) {
+        element.classList.add(
+            `grade-${grade.toLowerCase()}`
+        );
+    }
+}
+
+function resetInvestigationSelection() {
+
+    selectedHypothesis = null;
+    selectedEvidence = new Set();
+    selectedDecision = null;
+    investigationData = null;
+    currentReport = null;
+}
+
+function investigationMessage(message, error = false) {
+
+    const element = $("#investigation-message");
+
+    if (!element) return;
+
+    element.textContent = message;
+
+    element.classList.toggle("error", error);
+    element.classList.toggle("success", !error);
+}
+
+function screenIsVisible(selector) {
+
+    const element = $(selector);
+
+    return Boolean(element && !element.hidden);
+}
+
+
+/* ==========================================
+   INTEGRAÇÃO COM O SISTEMA ANTERIOR
+========================================== */
+
+const originalLoadMission = loadMission;
+const originalRenderInventory = renderInventory;
+const originalCollectEvidence = collectEvidence;
+const originalSetBusy = setBusy;
+const originalOverlayIsOpen = overlayIsOpen;
+const originalOpenTerminal = openTerminal;
+const originalUpdateIndicators = updateIndicators;
+
+overlayIsOpen = function () {
+
+    return originalOverlayIsOpen() ||
+        screenIsVisible("#reports-screen") ||
+        screenIsVisible("#report-screen");
+};
+
+setBusy = function (value) {
+
+    originalSetBusy(value);
+
+    updateInvestigationControls();
+};
+
+loadMission = async function (id) {
+
+    resetInvestigationSelection();
+
+    await originalLoadMission(id);
+
+    currentReport = currentMission.report || null;
+
+    await loadInvestigation();
+
+    updatePerformance();
+};
+
+renderInventory = function () {
+
+    originalRenderInventory();
+
+    if (!inventoryData) return;
+
+    const percentage = inventoryData.total
+        ? inventoryData.collected /
+          inventoryData.total * 100
+        : 0;
+
+    setProgress(
+        "#terminal-evidence-bar",
+        percentage
+    );
+
+    updateInvestigationState();
+};
+
+collectEvidence = async function (marker) {
+
+    await originalCollectEvidence(marker);
+
+    if (!currentMission) return;
+
+    try {
+
+        const mission = await api(
+            `/api/missions/${currentMission.id}`
+        );
+
+        currentMission = mission;
+
+        renderInvestigationLogs();
+
+        await loadInvestigation();
+
+        if (inventoryData && inventoryData.ready) {
+
+            text(
+                "#bot-message",
+                "Todas as evidências foram coletadas. " +
+                "Acesse o terminal para iniciar a investigação."
+            );
+        }
+
+    } catch (error) {
+
+        showError(error);
+    }
+};
+
+updateIndicators = function () {
+
+    originalUpdateIndicators();
+
+    updateInvestigationState();
+
+    updatePerformance();
+};
+
+openTerminal = function () {
+
+    if (overlayIsOpen()) return;
+
+    originalOpenTerminal();
+
+    if (terminalOpen) {
+
+        renderInvestigationLogs();
+
+        updateInvestigationState();
+
+        loadInvestigation().catch(showError);
+    }
+};
+
+
+/* ==========================================
+   REGISTROS DE SEGURANÇA
+========================================== */
+
+function renderInvestigationLogs() {
+
+    const container = $("#terminal-logs");
+
+    if (!container || !currentMission) return;
+
+    container.replaceChildren();
+
+    (currentMission.logs || []).forEach(item => {
+
+        const line = document.createElement("div");
+
+        line.textContent = item[0];
+        line.className = item[1];
+
+        container.appendChild(line);
+    });
+}
+
+
+/* ==========================================
+   CARREGAMENTO DA INVESTIGAÇÃO
+========================================== */
+
+async function loadInvestigation() {
+
+    const data = await api("/api/investigation");
+
+    if (
+        !currentMission ||
+        data.mission_id !== currentMission.id
+    ) {
+        return;
+    }
+
+    investigationData = data;
+
+    currentReport = data.report || null;
+
+    missionCompleted = Boolean(data.completed);
+
+    renderInvestigation();
+
+    updateInvestigationState();
+
+    updatePerformance();
+}
+
+
+/* ==========================================
+   BLOQUEIO DE INVESTIGAÇÃO
+========================================== */
+
+function updateInvestigationState() {
+
+    const validInventory = Boolean(
+        inventoryData &&
+        currentMission &&
+        inventoryData.mission_id === currentMission.id
+    );
+
+    const collected = validInventory
+        ? inventoryData.collected
+        : 0;
+
+    const total = validInventory
+        ? inventoryData.total
+        : 6;
+
+    const ready = validInventory &&
+        collected === total &&
+        total > 0;
+
+    const panel = $("#sidebar-investigation-status");
+
+    if (panel) {
+
+        panel.classList.remove(
+            "ready",
+            "completed"
+        );
+
+        if (missionCompleted) {
+
+            panel.textContent =
+                "INVESTIGAÇÃO CONCLUÍDA";
+
+            panel.classList.add("completed");
+
+        } else if (ready) {
+
+            panel.textContent =
+                "✓ INVESTIGAÇÃO LIBERADA";
+
+            panel.classList.add("ready");
+
+        } else {
+
+            panel.textContent =
+                "INVESTIGAÇÃO BLOQUEADA";
+        }
+    }
+
+    hidden(
+        "#investigation-lock",
+        ready || missionCompleted
+    );
+
+    hidden(
+        "#investigation-panel",
+        !ready ||
+        missionCompleted ||
+        !investigationData ||
+        !investigationData.ready
+    );
+
+    text(
+        "#investigation-lock-message",
+        `Você coletou ${collected} de ${total} evidências. ` +
+        `Ainda faltam ${Math.max(0, total - collected)}.`
+    );
+
+    hidden(
+        "#view-terminal-report",
+        !currentReport
+    );
+
+    updateInvestigationControls();
+}
+
+
+/* ==========================================
+   ETAPAS DA INVESTIGAÇÃO
+========================================== */
+
+function renderInvestigation() {
+
+    if (!investigationData) return;
+
+    const hypotheses = $("#hypothesis-options");
+    const correlations = $("#correlation-options");
+    const decisions = $("#mission-actions");
+
+    hypotheses.replaceChildren();
+    correlations.replaceChildren();
+    decisions.replaceChildren();
+
+    if (
+        !investigationData.ready ||
+        missionCompleted
+    ) {
+        return;
+    }
+
+    text(
+        "#hypothesis-question",
+        investigationData.question
+    );
+
+    investigationData.hypotheses.forEach(item => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "hypothesis-option";
+
+        button.dataset.hypothesis = item.id;
+
+        button.textContent = item.label;
+
+        button.addEventListener("click", () => {
+
+            if (busy || missionCompleted) return;
+
+            selectedHypothesis = item.id;
+
+            updateInvestigationControls();
+        });
+
+        hypotheses.appendChild(button);
+    });
+
+    investigationData.evidences
+        .filter(item => item.collected)
+        .forEach(item => {
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "correlation-card";
+
+            button.dataset.evidence = item.id;
+
+            const title =
+                document.createElement("strong");
+
+            title.textContent = item.name;
+
+            const description =
+                document.createElement("span");
+
+            description.textContent =
+                item.description;
+
+            button.append(title, description);
+
+            button.addEventListener("click", () => {
+
+                if (busy || missionCompleted) return;
+
+                const required =
+                    investigationData.required_selection;
+
+                if (selectedEvidence.has(item.id)) {
+
+                    selectedEvidence.delete(item.id);
+
+                } else {
+
+                    if (
+                        selectedEvidence.size >= required
+                    ) {
+
+                        investigationMessage(
+                            `Selecione apenas ${required} evidências.`,
+                            true
+                        );
+
+                        return;
+                    }
+
+                    selectedEvidence.add(item.id);
+                }
+
+                updateInvestigationControls();
+            });
+
+            correlations.appendChild(button);
+        });
+
+    currentMission.choices.forEach(choice => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.dataset.choice = choice.id;
+
+        button.textContent = choice.label;
+
+        button.addEventListener("click", () => {
+
+            if (busy || missionCompleted) return;
+
+            selectedDecision = choice.id;
+
+            updateInvestigationControls();
+        });
+
+        decisions.appendChild(button);
+    });
+
+    updateInvestigationControls();
+}
+
+
+/* ==========================================
+   CONTROLE DAS SELEÇÕES
+========================================== */
+
+function updateInvestigationControls() {
+
+    const required = investigationData
+        ? investigationData.required_selection
+        : 3;
+
+    const locked =
+        busy ||
+        missionCompleted ||
+        !investigationData ||
+        !investigationData.ready;
+
+    document.querySelectorAll("[data-hypothesis]")
+        .forEach(button => {
+
+            const selected =
+                button.dataset.hypothesis ===
+                selectedHypothesis;
+
+            button.classList.toggle(
+                "selected",
+                selected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+            button.disabled = locked;
+        });
+
+    document.querySelectorAll("[data-evidence]")
+        .forEach(button => {
+
+            const selected = selectedEvidence.has(
+                button.dataset.evidence
+            );
+
+            button.classList.toggle(
+                "selected",
+                selected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+            button.disabled = locked;
+        });
+
+    document.querySelectorAll("[data-choice]")
+        .forEach(button => {
+
+            const selected =
+                button.dataset.choice ===
+                selectedDecision;
+
+            button.classList.toggle(
+                "selected",
+                selected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+            button.disabled = locked;
+        });
+
+    text(
+        "#correlation-count",
+        `${selectedEvidence.size} / ${required}`
+    );
+
+    const hypothesisReady =
+        Boolean(selectedHypothesis);
+
+    const correlationReady =
+        selectedEvidence.size === required;
+
+    const decisionReady =
+        Boolean(selectedDecision);
+
+    updateStep(
+        "#step-hypothesis",
+        hypothesisReady,
+        !hypothesisReady
+    );
+
+    updateStep(
+        "#step-correlation",
+        correlationReady,
+        hypothesisReady && !correlationReady
+    );
+
+    updateStep(
+        "#step-decision",
+        decisionReady,
+        hypothesisReady &&
+        correlationReady &&
+        !decisionReady
+    );
+
+    const ready =
+        hypothesisReady &&
+        correlationReady &&
+        decisionReady;
+
+    const submit = $("#submit-investigation");
+
+    if (submit) {
+
+        submit.disabled = locked || !ready;
+    }
+
+    if (!locked) {
+
+        investigationMessage(
+            ready
+                ? "Investigação pronta para avaliação."
+                : "Complete todas as etapas da investigação."
+        );
+    }
+
+    const reportButton = $("#open-current-report");
+
+    if (reportButton) {
+
+        reportButton.disabled =
+            busy || !currentReport;
+    }
+}
+
+function updateStep(selector, completed, active) {
+
+    const element = $(selector);
+
+    if (!element) return;
+
+    element.classList.toggle(
+        "completed",
+        completed
+    );
+
+    element.classList.toggle(
+        "active",
+        active && !completed
+    );
+}
+
+
+/* ==========================================
+   ENVIO DA INVESTIGAÇÃO
+========================================== */
+
+async function submitInvestigation() {
+
+    if (
+        busy ||
+        missionCompleted ||
+        !currentMission ||
+        !investigationData ||
+        !investigationData.ready
+    ) {
+        return;
+    }
+
+    if (
+        !selectedHypothesis ||
+        !selectedDecision ||
+        selectedEvidence.size !==
+            investigationData.required_selection
+    ) {
+
+        investigationMessage(
+            "Complete todas as etapas.",
+            true
+        );
+
+        return;
+    }
+
+    await execute(async () => {
+
+        investigationMessage(
+            "Processando investigação..."
+        );
+
+        try {
+
+            const response = await api(
+                "/api/investigation/submit",
+                "POST",
+                {
+                    mission_id: currentMission.id,
+                    hypothesis: selectedHypothesis,
+                    selected_evidence:
+                        Array.from(selectedEvidence),
+                    choice: selectedDecision
+                }
+            );
+
+            currentReport = response.report;
+
+            missionCompleted = true;
+
+            currentMission.completed = true;
+
+            currentMission.report = currentReport;
+
+            await loadStatus();
+
+            updateIndicators();
+
+            updateInvestigationState();
+
+            updatePerformance();
+
+            showResult(
+                `Investigação concluída! ` +
+                `${response.score}/100 pontos | ` +
+                `Rank ${response.grade} | ` +
+                `+${response.xp} XP`
+            );
+
+            renderReport(currentReport);
+
+            hidden("#report-screen", false);
+
+        } catch (error) {
+
+            investigationMessage(
+                error.message,
+                true
+            );
+
+            showResult(error.message, true);
+        }
+    });
+}
+
+
+/* Impede o envio pelo sistema antigo. */
+
+registerDecision = function (choice) {
+
+    if (
+        busy ||
+        missionCompleted ||
+        !investigationData ||
+        !investigationData.ready
+    ) {
+        return;
+    }
+
+    selectedDecision = choice;
+
+    updateInvestigationControls();
+};
+
+
+/* ==========================================
+   PAINEL DE DESEMPENHO
+========================================== */
+
+function updatePerformance() {
+        if (!currentReport) {
+
+        ["#threat-status", "#terminal-alert"].forEach(selector => {
+
+            const element = $(selector);
+
+            if (element) {
+
+                element.classList.remove(
+                    "success",
+                    "warning",
+                    "partial",
+                    "failed",
+                    "resolved"
+                );
+            }
+        });
+    }
+
+    text(
+        "#sidebar-score",
+        currentReport
+            ? currentReport.score
+            : "—"
+    );
+
+    setGrade(
+        "#sidebar-grade",
+        currentReport
+            ? currentReport.grade
+            : null
+    );
+
+    const button = $("#open-current-report");
+
+    if (button) {
+
+        button.disabled =
+            busy || !currentReport;
+    }
+
+    if (currentReport) {
+
+        text(
+            "#threat-status",
+            currentReport.threat_status
+        );
+
+        applyThreatClass(
+            "#threat-status",
+            currentReport.choice
+        );
+
+        text(
+            "#terminal-alert",
+            currentReport.threat_status
+        );
+
+        applyThreatClass(
+            "#terminal-alert",
+            currentReport.choice
+        );
+    }
+
+    hidden(
+        "#view-terminal-report",
+        !currentReport
+    );
+}
+
+function applyThreatClass(selector, choice) {
+
+    const element = $(selector);
+
+    if (!element) return;
+
+    element.classList.remove(
+        "success",
+        "warning",
+        "partial",
+        "failed",
+        "resolved"
+    );
+
+    const classes = {
+        investigate: "success",
+        block: "partial",
+        ignore: "failed"
+    };
+
+    if (classes[choice]) {
+
+        element.classList.add(classes[choice]);
+    }
+}
+
+
+/* ==========================================
+   RELATÓRIO FINAL
+========================================== */
+
+function renderReport(report) {
+
+    if (!report) return;
+
+    displayedReport = report;
+
+    text(
+        "#report-code",
+        `INCIDENTE #${report.code}`
+    );
+
+    setGrade("#report-grade", report.grade);
+
+    text("#report-score", report.score);
+
+    setProgress(
+        "#report-score-bar",
+        report.score
+    );
+
+    text(
+        "#report-grade-label",
+        gradeLabels[report.grade] || ""
+    );
+
+    text(
+        "#report-threat-status",
+        report.threat_status
+    );
+
+    applyThreatClass(
+        "#report-threat-status",
+        report.choice
+    );
+
+    text(
+        "#report-mission",
+        `#${report.code} — ${report.title}`
+    );
+
+    text(
+        "#report-xp",
+        `+${report.xp} XP`
+    );
+
+    text(
+        "#report-evidence-count",
+        `${report.evidence_count} / ${report.evidence_total}`
+    );
+
+    renderReportScore(
+        "evidence",
+        report.evidence_score,
+        20
+    );
+
+    renderReportScore(
+        "diagnosis",
+        report.diagnosis_score,
+        30
+    );
+
+    renderReportScore(
+        "correlation",
+        report.correlation_score,
+        20
+    );
+
+    renderReportScore(
+        "decision",
+        report.decision_score,
+        30
+    );
+
+    text(
+        "#report-hypothesis",
+        report.hypothesis_label
+    );
+
+    text(
+        "#report-hypothesis-status",
+        report.hypothesis_correct
+            ? "✓ DIAGNÓSTICO CORRETO"
+            : "✕ DIAGNÓSTICO INCORRETO"
+    );
+
+    const hypothesisStatus =
+        $("#report-hypothesis-status");
+
+    hypothesisStatus.classList.toggle(
+        "correct",
+        report.hypothesis_correct
+    );
+
+    hypothesisStatus.classList.toggle(
+        "incorrect",
+        !report.hypothesis_correct
+    );
+
+    text(
+        "#report-correct-hypothesis",
+        report.correct_hypothesis
+    );
+
+    text(
+        "#report-explanation",
+        report.explanation
+    );
+
+    text(
+        "#report-decision",
+        report.decision_label
+    );
+
+    text(
+        "#report-decision-message",
+        report.decision_message
+    );
+
+    text(
+        "#report-feedback",
+        report.feedback
+    );
+
+    text(
+        "#report-created-at",
+        `REGISTRADO EM (UTC): ${report.created_at || "—"}`
+    );
+
+    renderReportEvidence(report);
+
+    const canAdvance =
+        gameActive &&
+        currentMission &&
+        missionCompleted &&
+        report.mission_id === currentMission.id;
+
+    hidden("#report-next", !canAdvance);
+
+    text(
+        "#report-next",
+        playerStatus &&
+        report.mission_id >= playerStatus.total_missions
+            ? "FINALIZAR CAMPANHA"
+            : "PRÓXIMA MISSÃO ▶"
+    );
+
+    const content = $(
+        "#report-screen .screen-content"
+    );
+
+    if (content) {
+        content.scrollTop = 0;
+    }
+}
+
+function renderReportScore(type, score, maximum) {
+
+    text(
+        `#report-${type}-score`,
+        `${score} / ${maximum}`
+    );
+
+    setProgress(
+        `#report-${type}-bar`,
+        score / maximum * 100
+    );
+}
+
+
+/* ==========================================
+   CORRELAÇÃO NO RELATÓRIO
+========================================== */
+
+function renderReportEvidence(report) {
+
+    const container = $("#report-evidence-list");
+
+    container.replaceChildren();
+
+    const selected = new Set(
+        report.selected_evidence || []
+    );
+
+    const correct = new Set(
+        report.correct_evidence || []
+    );
+
+    (report.evidences || []).forEach(item => {
+
+        const wasSelected = selected.has(item.id);
+
+        const wasCorrect = correct.has(item.id);
+
+        const card = document.createElement("div");
+
+        card.className = "report-evidence-item";
+
+        let status;
+
+        if (wasSelected && wasCorrect) {
+
+            card.classList.add("correct");
+
+            status = "✓ CORRELAÇÃO CORRETA";
+
+        } else if (wasSelected && !wasCorrect) {
+
+            card.classList.add("incorrect");
+
+            status = "✕ SELEÇÃO INCORRETA";
+
+        } else if (!wasSelected && wasCorrect) {
+
+            card.classList.add("missed");
+
+            status = "▲ EVIDÊNCIA RELEVANTE NÃO SELECIONADA";
+
+        } else {
+
+            status = "EVIDÊNCIA COMPLEMENTAR";
+        }
+
+        const title = document.createElement("strong");
+
+        title.textContent = item.name;
+
+        const description =
+            document.createElement("span");
+
+        description.textContent = item.description;
+
+        const state = document.createElement("small");
+
+        state.textContent = status;
+
+        card.append(
+            title,
+            description,
+            state
+        );
+
+        container.appendChild(card);
+    });
+}
+
+
+/* ==========================================
+   ABRIR E FECHAR RELATÓRIO
+========================================== */
+
+async function openReport(missionId) {
+
+    if (busy || roomTransition) return;
+
+    await execute(async () => {
+
+        const report = await api(
+            `/api/reports/${missionId}`
+        );
+
+        stopPlayer();
+
+        resetKeys();
+
+        closeDialogue();
+
+        closeInventory();
+
+        renderReport(report);
+
+        hidden("#report-screen", false);
+    });
+}
+
+function closeReport() {
+
+    hidden("#report-screen", true);
+
+    displayedReport = null;
+
+    resetKeys();
+}
+
+function openCurrentReport() {
+
+    if (!currentMission || !currentReport) return;
+
+    openReport(currentMission.id);
+}
+
+
+/* ==========================================
+   HISTÓRICO DE RELATÓRIOS
+========================================== */
+
+async function openReports() {
+
+    if (busy || roomTransition) return;
+
+    stopPlayer();
+
+    resetKeys();
+
+    hidden("#reports-screen", false);
+
+    text(
+        "#reports-message",
+        "Carregando relatórios..."
+    );
+
+    const list = $("#reports-list");
+
+    list.replaceChildren();
+
+    try {
+
+        const reports = await api("/api/reports");
+
+        const count = reports.length;
+
+        const average = count
+            ? reports.reduce(
+                (sum, report) =>
+                    sum + Number(report.score),
+                0
+            ) / count
+            : 0;
+
+        const best = count
+            ? Math.max(
+                ...reports.map(
+                    report => Number(report.score)
+                )
+            )
+            : 0;
+
+        text("#reports-count", count);
+
+        text(
+            "#reports-average",
+            count ? average.toFixed(1) : "—"
+        );
+
+        text(
+            "#reports-best",
+            count ? best : "—"
+        );
+
+        reports.forEach(report => {
+
+            const card =
+                document.createElement("article");
+
+            card.className = "report-card";
+
+            const grade =
+                document.createElement("div");
+
+            grade.className =
+                `report-card-grade grade-${report.grade.toLowerCase()}`;
+
+            grade.textContent = report.grade;
+
+            const info =
+                document.createElement("div");
+
+            info.className = "report-card-info";
+
+            const title =
+                document.createElement("h3");
+
+            title.textContent = report.title;
+
+            const score =
+                document.createElement("p");
+
+            score.textContent =
+                `${report.score}/100 pontos | ` +
+                `+${report.xp} XP`;
+
+            const status =
+                document.createElement("p");
+
+            status.textContent =
+                report.threat_status;
+
+            const date =
+                document.createElement("p");
+
+            date.textContent =
+                `${report.created_at} UTC`;
+
+            info.append(
+                title,
+                score,
+                status,
+                date
+            );
+
+            const button =
+                document.createElement("button");
+
+            button.textContent = "VER RELATÓRIO";
+
+            button.addEventListener("click", () => {
+
+                openReport(report.mission_id);
+            });
+
+            card.append(grade, info, button);
+
+            list.appendChild(card);
+        });
+
+        text(
+            "#reports-message",
+            count
+                ? ""
+                : "Nenhum relatório disponível. " +
+                  "Conclua uma investigação."
+        );
+
+    } catch (error) {
+
+        text(
+            "#reports-message",
+            error.message
+        );
+    }
+}
+
+function closeReports() {
+
+    hidden("#reports-screen", true);
+
+    resetKeys();
+}
+
+
+/* ==========================================
+   DIÁLOGOS ATUALIZADOS DO CYBER
+========================================== */
+
+const originalTalkToRobot = talkToRobot;
+
+talkToRobot = function () {
+
+    if (!dialogueUI || !currentMission) return;
+
+    if (missionCompleted && currentReport) {
+
+        dialogues = [
+
+            "Investigação concluída, analista!",
+
+            `Sua pontuação foi ${currentReport.score} de 100.`,
+
+            `Classificação: ${currentReport.grade}.`,
+
+            currentReport.feedback,
+
+            "Consulte seu relatório para revisar o desempenho."
+        ];
+
+    } else if (
+        inventoryData &&
+        inventoryData.ready &&
+        !missionCompleted
+    ) {
+
+        dialogues = [
+
+            "Todas as seis evidências foram coletadas.",
+
+            "Acesse um dos terminais de investigação.",
+
+            "Formule uma hipótese para o incidente.",
+
+            "Selecione as três evidências mais relevantes.",
+
+            "Escolha a resposta operacional adequada.",
+
+            "Sua investigação será avaliada ao final."
+        ];
+
+    } else {
+
+        originalTalkToRobot();
+
+        return;
+    }
+
+    dialogueIndex = 0;
+
+    dialogueOpen = true;
+
+    stopPlayer();
+
+    dialogueUI.container.setVisible(true);
+
+    showDialogue();
+};
+
+
+/* ==========================================
+   NOVOS EVENTOS
+========================================== */
+
+function initializeV070() {
+
+    bind(
+        "#submit-investigation",
+        submitInvestigation
+    );
+
+    bind("#open-reports", openReports);
+
+    bind("#close-reports", closeReports);
+
+    bind("#close-report", closeReport);
+
+    bind("#report-back", closeReport);
+
+    bind(
+        "#open-current-report",
+        openCurrentReport
+    );
+
+    bind(
+        "#view-terminal-report",
+        openCurrentReport
+    );
+
+    bind("#report-next", async () => {
+
+        if (
+            busy ||
+            !displayedReport ||
+            !currentMission ||
+            displayedReport.mission_id !==
+                currentMission.id
+        ) {
+            return;
+        }
+
+        closeReport();
+
+        closeReports();
+
+        await nextMission();
+    });
+
+    document.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key !== "Escape") return;
+
+            if (screenIsVisible("#report-screen")) {
+
+                event.preventDefault();
+
+                event.stopImmediatePropagation();
+
+                closeReport();
+
+            } else if (
+                screenIsVisible("#reports-screen")
+            ) {
+
+                event.preventDefault();
+
+                event.stopImmediatePropagation();
+
+                closeReports();
+            }
+        },
+        true
+    );
+
+    [
+        ["#report-screen", closeReport],
+        ["#reports-screen", closeReports]
+    ].forEach(([selector, callback]) => {
+
+        const element = $(selector);
+
+        if (!element) return;
+
+        element.addEventListener(
+            "click",
+            event => {
+
+                if (event.target === element) {
+
+                    callback();
+                }
+            }
+        );
+    });
+
+    hidden("#report-screen", true);
+
+    hidden("#reports-screen", true);
+
+    hidden("#investigation-panel", true);
+
+    updateInvestigationControls();
+
+    console.log(
+        "CYBER DEFENSE AI V0.7.0 — " +
+        "Sistema de investigação inicializado."
+    );
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeV070,
+        { once: true }
+    );
+
+} else {
+
+    initializeV070();
+}
+
+/* ==========================================
+   FIM DA ATUALIZAÇÃO V0.7.0
+========================================== */
+

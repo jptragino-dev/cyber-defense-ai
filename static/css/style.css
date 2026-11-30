@@ -922,3 +922,1183 @@ kbd {
         gap: 8px;
     }
 }
+
+/* ==========================================
+   CYBER DEFENSE AI - V0.7.0
+   INVESTIGATION UPDATE
+========================================== */
+
+
+/* MENU PRINCIPAL */
+
+.menu-content {
+    padding: 28px 35px;
+}
+
+.menu-buttons {
+    gap: 10px;
+}
+
+.menu-buttons button {
+    padding: 14px 16px;
+}
+
+#open-reports {
+    border-color: var(--purple);
+}
+
+
+/* BOTOES E JANELAS */
+
+#close-report,
+#close-reports {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    flex-shrink: 0;
+    font-size: 18px;
+}
+
+.primary-action {
+    background: #123b46;
+    border-color: var(--cyan);
+    color: var(--cyan);
+    letter-spacing: 1px;
+}
+
+.primary-action:hover:not(:disabled) {
+    background: #195462;
+    box-shadow: 0 0 18px #46e5f530;
+}
+
+button:disabled:hover {
+    transform: none;
+}
+
+.reset-warning {
+    color: var(--yellow);
+    font-size: 12px;
+}
+
+.screen-content,
+.terminal-content {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) #090d1c;
+}
+
+.screen-content::-webkit-scrollbar,
+.terminal-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.screen-content::-webkit-scrollbar-thumb,
+.terminal-content::-webkit-scrollbar-thumb {
+    background: var(--border);
+}
+
+
+/* ==========================================
+   PAINEL DE DESEMPENHO
+========================================== */
+
+.performance-panel {
+    border-color: var(--purple);
+}
+
+.performance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.performance-grid > div {
+    min-width: 0;
+    padding: 14px 8px;
+    background: #0b1427;
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+.performance-grid small {
+    display: block;
+    font-size: 9px;
+    margin-bottom: 10px;
+}
+
+.performance-grid strong {
+    display: block;
+    color: var(--cyan);
+    font-size: 28px;
+}
+
+#sidebar-grade {
+    color: var(--purple);
+}
+
+#open-current-report {
+    border-color: var(--purple);
+    color: #c4b5fd;
+}
+
+.panel .investigation-status {
+    padding: 10px;
+    background: #30271b;
+    border: 1px solid #806525;
+    color: var(--yellow);
+    font-size: 10px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.panel .investigation-status.ready {
+    background: #112d30;
+    border-color: var(--green);
+    color: var(--green);
+}
+
+.panel .investigation-status.completed {
+    background: #24203e;
+    border-color: var(--purple);
+    color: #c4b5fd;
+}
+
+
+/* ==========================================
+   PROGRESSO DAS EVIDENCIAS
+========================================== */
+
+#terminal-evidence-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--green);
+    transition: width 0.4s ease;
+}
+
+#terminal-evidence {
+    font-weight: bold;
+}
+
+.logs:empty::before {
+    content: "Nenhum registro coletado. Explore os ambientes.";
+    color: var(--muted);
+}
+
+
+/* ==========================================
+   INVESTIGACAO BLOQUEADA
+========================================== */
+
+.investigation-lock {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px;
+    margin: 24px 0;
+    background: #211d2b;
+    border: 2px dashed #806525;
+}
+
+.lock-icon {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    background: #352b20;
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+    font-size: 30px;
+}
+
+.investigation-lock h3 {
+    color: var(--yellow);
+    font-size: 14px;
+    margin: 0 0 8px;
+    letter-spacing: 1px;
+}
+
+.investigation-lock p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   TERMINAL DE INVESTIGACAO
+========================================== */
+
+.investigation-panel {
+    margin-top: 25px;
+    padding: 22px;
+    background: #0a1224;
+    border: 2px solid var(--border);
+}
+
+.investigation-heading {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.investigation-heading h2 {
+    margin: 10px 0 0;
+    font-size: 20px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+}
+
+.investigation-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.investigation-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 8px;
+    background: #151a30;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.investigation-step span {
+    color: var(--muted);
+    font-size: 24px;
+}
+
+.investigation-step.active {
+    border-color: var(--cyan);
+    background: #142a3c;
+    color: var(--cyan);
+}
+
+.investigation-step.active span {
+    color: var(--cyan);
+}
+
+.investigation-step.completed {
+    border-color: var(--green);
+    background: #112d30;
+    color: var(--green);
+}
+
+.investigation-step.completed span {
+    color: var(--green);
+}
+
+.investigation-section {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.investigation-section .section-label {
+    margin-top: 0;
+    font-weight: bold;
+}
+
+.investigation-section p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#hypothesis-question {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   SELECAO DE HIPOTESES
+========================================== */
+
+.hypothesis-options {
+    display: grid;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.hypothesis-option,
+.hypothesis-options button {
+    position: relative;
+    width: 100%;
+    padding: 16px;
+    background: #151f38;
+    border: 2px solid var(--border);
+    color: var(--text);
+    text-align: left;
+    line-height: 1.6;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.hypothesis-option:hover,
+.hypothesis-options button:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: #182c43;
+}
+
+.hypothesis-option.selected,
+.hypothesis-options button.selected,
+.hypothesis-options button[aria-pressed="true"] {
+    background: #123440;
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: inset 4px 0 var(--cyan);
+}
+
+.hypothesis-option input {
+    accent-color: var(--cyan);
+    margin-right: 10px;
+}
+
+.hypothesis-option:has(input:checked) {
+    border-color: var(--cyan);
+    background: #123440;
+}
+
+
+/* ==========================================
+   CORRELACAO DE EVIDENCIAS
+========================================== */
+
+.correlation-counter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    margin: 15px 0;
+    background: #151f38;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+#correlation-count {
+    color: var(--cyan);
+    font-size: 18px;
+}
+
+.correlation-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.correlation-card,
+.correlation-option,
+.correlation-options button {
+    min-width: 0;
+    min-height: 115px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    background: #151f38;
+    border: 2px solid var(--border);
+    color: var(--text);
+    text-align: left;
+    line-height: 1.6;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.correlation-card:hover,
+.correlation-option:hover,
+.correlation-options button:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: #182c43;
+}
+
+.correlation-card.selected,
+.correlation-option.selected,
+.correlation-options button.selected,
+.correlation-options button[aria-pressed="true"] {
+    border-color: var(--green);
+    background: #112d30;
+    color: var(--green);
+}
+
+.correlation-card input,
+.correlation-option input {
+    accent-color: var(--green);
+}
+
+.correlation-card:has(input:checked),
+.correlation-option:has(input:checked) {
+    border-color: var(--green);
+    background: #112d30;
+}
+
+.correlation-card strong,
+.correlation-option strong {
+    color: var(--cyan);
+    font-size: 12px;
+}
+
+.correlation-card small,
+.correlation-option small {
+    font-size: 10px;
+    letter-spacing: 0;
+}
+
+
+/* ==========================================
+   RESPOSTA OPERACIONAL
+========================================== */
+
+#mission-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+#mission-actions button {
+    min-width: 0;
+    padding: 16px;
+    text-align: left;
+    background: #151f38;
+    border-color: var(--border);
+    box-shadow: none;
+    line-height: 1.5;
+}
+
+#mission-actions button:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: #182c43;
+}
+
+#mission-actions button.selected,
+#mission-actions button[aria-pressed="true"] {
+    background: #292340;
+    border-color: var(--purple);
+    color: #c4b5fd;
+    box-shadow: inset 4px 0 var(--purple);
+}
+
+.investigation-submit {
+    padding-top: 20px;
+}
+
+#investigation-message {
+    color: var(--muted);
+    font-size: 12px;
+    min-height: 20px;
+}
+
+#investigation-message.success {
+    color: var(--green);
+}
+
+#investigation-message.error {
+    color: var(--red);
+}
+
+#submit-investigation {
+    width: 100%;
+    padding: 18px;
+    font-size: 14px;
+}
+
+#view-terminal-report {
+    border-color: var(--purple);
+    color: #c4b5fd;
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
+
+/* ==========================================
+   HISTORICO DE RELATORIOS
+========================================== */
+
+.reports-window {
+    width: 850px;
+}
+
+.reports-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.report-stat {
+    padding: 20px 12px;
+    background: #151f38;
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+.report-stat small {
+    display: block;
+    font-size: 10px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.report-stat strong {
+    display: block;
+    color: var(--cyan);
+    font-size: 30px;
+}
+
+#reports-list {
+    display: grid;
+    gap: 12px;
+}
+
+.report-card,
+.report-list-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    background: #151f38;
+    border: 1px solid var(--border);
+}
+
+.report-card:hover,
+.report-list-item:hover {
+    border-color: var(--purple);
+}
+
+.report-card-info,
+.report-list-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.report-card h3,
+.report-list-item h3 {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 15px;
+}
+
+.report-card p,
+.report-list-item p {
+    margin: 5px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.report-card button,
+.report-list-item button {
+    border-color: var(--purple);
+    color: #c4b5fd;
+}
+
+.report-card-grade,
+.report-list-grade {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    background: #20243c;
+    border: 2px solid currentColor;
+    color: var(--cyan);
+    font-size: 25px;
+    font-weight: bold;
+}
+
+#reports-message {
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   RELATORIO FINAL
+========================================== */
+
+#report-screen {
+    z-index: 1200;
+}
+
+.report-window {
+    width: 850px;
+    border-color: var(--purple);
+    box-shadow: 7px 7px #050711, 0 0 35px #8b5cf630;
+}
+
+.report-hero {
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px;
+    background: #111e35;
+    border: 1px solid var(--border);
+}
+
+.report-rank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px 10px;
+    background: #090f20;
+    border: 2px solid var(--purple);
+}
+
+.report-rank small {
+    font-size: 9px;
+}
+
+#report-grade {
+    font-size: 76px;
+    line-height: 1;
+    color: var(--cyan);
+    text-shadow: 0 0 20px #46e5f540;
+}
+
+.report-score-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.report-score-box small {
+    font-size: 11px;
+}
+
+.report-score-value {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+#report-score {
+    color: var(--text);
+    font-size: 48px;
+    line-height: 1;
+}
+
+.report-score-value span {
+    color: var(--muted);
+    font-size: 20px;
+}
+
+.report-score-track {
+    height: 12px;
+    background: #252c49;
+    border: 1px solid var(--border);
+}
+
+#report-score-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--green);
+    transition: width 0.6s ease;
+}
+
+#report-grade-label {
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+
+/* CLASSIFICACOES */
+
+.grade-s,
+#report-grade.grade-s,
+#sidebar-grade.grade-s {
+    color: var(--green);
+}
+
+.grade-a,
+#report-grade.grade-a,
+#sidebar-grade.grade-a {
+    color: var(--cyan);
+}
+
+.grade-b,
+#report-grade.grade-b,
+#sidebar-grade.grade-b {
+    color: #a78bfa;
+}
+
+.grade-c,
+#report-grade.grade-c,
+#sidebar-grade.grade-c {
+    color: var(--yellow);
+}
+
+.grade-d,
+#report-grade.grade-d,
+#sidebar-grade.grade-d {
+    color: var(--red);
+}
+
+
+/* STATUS DA AMEACA */
+
+.report-threat-status {
+    padding: 14px;
+    margin: 18px 0;
+    background: #151f38;
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    text-align: center;
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.report-threat-status.success,
+.report-threat-status.resolved,
+.danger.success {
+    background: #112d30;
+    border-color: var(--green);
+    color: var(--green);
+}
+
+.report-threat-status.warning,
+.report-threat-status.partial,
+.danger.partial {
+    background: #30271b;
+    border-color: var(--yellow);
+    color: var(--yellow);
+}
+
+.report-threat-status.failed,
+.report-threat-status.danger,
+.danger.failed {
+    background: #351b2d;
+    border-color: var(--red);
+    color: var(--red);
+}
+
+
+/* RESUMO DO INCIDENTE */
+
+.report-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.report-meta > div {
+    padding: 15px;
+    background: #151f38;
+    border: 1px solid var(--border);
+    min-width: 0;
+}
+
+.report-meta small {
+    display: block;
+    font-size: 9px;
+    margin-bottom: 10px;
+}
+
+.report-meta strong {
+    color: var(--cyan);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   DETALHAMENTO DA PONTUACAO
+========================================== */
+
+.report-breakdown {
+    display: grid;
+    gap: 20px;
+    padding: 20px;
+    background: #0a1224;
+    border: 1px solid var(--border);
+}
+
+.report-breakdown-item > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.report-breakdown-item strong {
+    color: var(--cyan);
+    white-space: nowrap;
+}
+
+.report-progress-track {
+    height: 9px;
+    background: #252c49;
+    overflow: hidden;
+}
+
+.report-progress-track > div {
+    width: 0%;
+    height: 100%;
+    transition: width 0.6s ease;
+}
+
+#report-evidence-bar {
+    background: var(--green);
+}
+
+#report-diagnosis-bar {
+    background: var(--cyan);
+}
+
+#report-correlation-bar {
+    background: var(--purple);
+}
+
+#report-decision-bar {
+    background: var(--yellow);
+}
+
+
+/* ==========================================
+   RESULTADO DO DIAGNOSTICO
+========================================== */
+
+.report-detail {
+    padding: 20px;
+    background: #151f38;
+    border: 1px solid var(--border);
+}
+
+.report-detail small {
+    display: block;
+    color: #a78bfa;
+    font-size: 10px;
+    margin-top: 18px;
+}
+
+.report-detail small:first-child {
+    margin-top: 0;
+}
+
+.report-detail p {
+    margin: 8px 0;
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+#report-hypothesis-status.correct,
+#report-hypothesis-status.success {
+    color: var(--green);
+    font-weight: bold;
+}
+
+#report-hypothesis-status.incorrect,
+#report-hypothesis-status.error {
+    color: var(--red);
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   RESULTADO DA CORRELACAO
+========================================== */
+
+.report-evidence-list {
+    display: grid;
+    gap: 10px;
+}
+
+.report-evidence-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px;
+    background: #151f38;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.report-evidence-item.correct,
+.report-evidence-item.matched {
+    background: #112d30;
+    border-color: var(--green);
+}
+
+.report-evidence-item.incorrect {
+    background: #351b2d;
+    border-color: var(--red);
+}
+
+.report-evidence-item.missed {
+    border-color: var(--yellow);
+}
+
+.report-evidence-item strong {
+    color: var(--cyan);
+}
+
+.report-evidence-item small {
+    font-size: 10px;
+}
+
+
+/* ==========================================
+   FEEDBACK DO CYBER
+========================================== */
+
+.report-cyber {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px;
+    margin-top: 25px;
+    background: #10283a;
+    border: 1px solid var(--cyan);
+    border-left: 4px solid var(--cyan);
+}
+
+.report-cyber .robot-avatar {
+    flex-shrink: 0;
+    padding: 15px;
+    font-size: 24px;
+    box-shadow: 0 0 15px #46e5f520;
+}
+
+.report-cyber h3 {
+    color: var(--cyan);
+    font-size: 14px;
+    margin: 10px 0;
+}
+
+#report-feedback {
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 0;
+    line-height: 1.8;
+}
+
+.report-timestamp {
+    color: var(--muted);
+    font-size: 10px;
+    text-align: right;
+    margin-top: 20px;
+}
+
+
+/* RODAPE DO RELATORIO */
+
+.report-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 24px;
+    background: #111e35;
+    border-top: 1px solid var(--border);
+}
+
+#report-next {
+    border-color: var(--green);
+    color: var(--green);
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE - V0.7.0
+========================================== */
+
+@media (max-width: 950px) {
+
+    .performance-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .report-hero {
+        grid-template-columns: 120px minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .menu-content {
+        padding: 25px 18px;
+    }
+
+    .menu-buttons button {
+        padding: 13px;
+        font-size: 13px;
+    }
+
+    .menu-version {
+        line-height: 1.6;
+    }
+
+    .investigation-panel {
+        padding: 14px;
+    }
+
+    .investigation-heading h2 {
+        font-size: 17px;
+    }
+
+    .investigation-steps {
+        gap: 5px;
+    }
+
+    .investigation-step {
+        padding: 12px 4px;
+        font-size: 8px;
+        letter-spacing: 0;
+    }
+
+    .investigation-step span {
+        font-size: 20px;
+    }
+
+    .investigation-lock {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .lock-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+    }
+
+    .correlation-options {
+        grid-template-columns: 1fr;
+    }
+
+    .correlation-card,
+    .correlation-option,
+    .correlation-options button {
+        min-height: 85px;
+    }
+
+    .reports-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .report-stat {
+        padding: 15px;
+    }
+
+    .report-stat strong {
+        font-size: 25px;
+    }
+
+    .report-card,
+    .report-list-item {
+        flex-wrap: wrap;
+        padding: 14px;
+    }
+
+    .report-card button,
+    .report-list-item button {
+        width: 100%;
+    }
+
+    .report-hero {
+        grid-template-columns: 90px minmax(0, 1fr);
+        padding: 14px;
+        gap: 12px;
+    }
+
+    #report-grade {
+        font-size: 54px;
+    }
+
+    #report-score {
+        font-size: 36px;
+    }
+
+    .report-rank small {
+        font-size: 7px;
+    }
+
+    .report-score-value span {
+        font-size: 15px;
+    }
+
+    .report-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .report-breakdown {
+        padding: 14px;
+    }
+
+    .report-detail {
+        padding: 14px;
+    }
+
+    .report-cyber {
+        flex-direction: column;
+        padding: 16px;
+    }
+
+    .report-cyber .robot-avatar {
+        font-size: 20px;
+    }
+
+    .report-footer {
+        padding: 15px;
+    }
+
+    .report-footer button {
+        flex: 1;
+    }
+
+    #submit-investigation {
+        font-size: 12px;
+    }
+
+}
+
+
+/* ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .menu-robot {
+        animation: none;
+    }
+
+    .screen-window,
+    .terminal-window {
+        animation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+/* FIM DA ATUALIZACAO V0.7.0 */
+
