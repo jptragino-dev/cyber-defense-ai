@@ -1,19 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cyber Defense AI</title>
-
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css', v='070') }}">
-
+          href="{{ url_for('static', filename='css/style.css', v='080') }}">
 </head>
 
 <body>
@@ -71,8 +63,12 @@
                 Conectando à central SOC...
             </p>
 
+            <div class="menu-ai-label">
+                ◆ CYBER AI ENGINE
+            </div>
+
             <div class="menu-version">
-                VERSION 0.7.0 // INVESTIGATION UPDATE
+                VERSION 0.8.0 // ARTIFICIAL INTELLIGENCE UPDATE
             </div>
 
         </div>
@@ -80,7 +76,7 @@
     </section>
 
 
-    <!-- MENU DE MISSOES -->
+    <!-- MENU DE MISSÕES -->
 
     <section id="missions-screen"
              class="screen-overlay" hidden>
@@ -134,7 +130,7 @@
     </section>
 
 
-    <!-- HISTORICO DE RELATORIOS -->
+    <!-- HISTÓRICO DE RELATÓRIOS -->
 
     <section id="reports-screen"
              class="screen-overlay" hidden>
@@ -170,33 +166,18 @@
                 <div class="reports-summary">
 
                     <div class="report-stat">
-
                         <small>INVESTIGAÇÕES</small>
-
-                        <strong id="reports-count">
-                            0
-                        </strong>
-
+                        <strong id="reports-count">0</strong>
                     </div>
 
                     <div class="report-stat">
-
                         <small>MÉDIA GERAL</small>
-
-                        <strong id="reports-average">
-                            —
-                        </strong>
-
+                        <strong id="reports-average">—</strong>
                     </div>
 
                     <div class="report-stat">
-
                         <small>MELHOR PONTUAÇÃO</small>
-
-                        <strong id="reports-best">
-                            —
-                        </strong>
-
+                        <strong id="reports-best">—</strong>
                     </div>
 
                 </div>
@@ -207,8 +188,7 @@
 
                 <div id="reports-list"></div>
 
-                <p id="reports-message"
-                   role="status">
+                <p id="reports-message" role="status">
                     Nenhum relatório disponível.
                 </p>
 
@@ -223,7 +203,7 @@
     </section>
 
 
-    <!-- CREDITOS -->
+    <!-- CRÉDITOS -->
 
     <section id="credits-screen"
              class="screen-overlay" hidden>
@@ -234,7 +214,8 @@
 
                 <h2>CRÉDITOS</h2>
 
-                <button id="close-credits">
+                <button id="close-credits"
+                        aria-label="Fechar créditos">
                     ✕
                 </button>
 
@@ -264,15 +245,34 @@
                     <span>Phaser 3</span>
                     <span>HTML5</span>
                     <span>CSS3</span>
+                    <span>Google Gemini</span>
+                    <span>Generative AI</span>
 
                 </div>
 
-                <h3>INVESTIGATION UPDATE</h3>
+                <h3>INVESTIGATION SYSTEM</h3>
 
                 <p>
                     Sistema de coleta, análise e correlação
                     de evidências, diagnóstico de incidentes
                     e avaliação de desempenho.
+                </p>
+
+                <h3>ARTIFICIAL INTELLIGENCE UPDATE</h3>
+
+                <p>
+                    Integração com inteligência artificial
+                    generativa para análise contextual das
+                    investigações e feedback personalizado
+                    sobre o desempenho do jogador.
+                </p>
+
+                <h3>CYBER AI ENGINE</h3>
+
+                <p>
+                    Modelo: Gemini 3.5 Flash-Lite.
+                    O sistema utiliza respostas locais quando
+                    a inteligência artificial está indisponível.
                 </p>
 
                 <p class="bot">
@@ -282,7 +282,7 @@
                 </p>
 
                 <small>
-                    VERSION 0.7.0 — PROJETO EM DESENVOLVIMENTO
+                    VERSION 0.8.0 — PROJETO EM DESENVOLVIMENTO
                 </small>
 
             </div>
@@ -292,7 +292,7 @@
     </section>
 
 
-    <!-- CONFIRMACAO DE NOVO JOGO -->
+    <!-- CONFIRMAÇÃO DE NOVO JOGO -->
 
     <section id="confirm-screen"
              class="screen-overlay" hidden>
@@ -300,9 +300,7 @@
         <div class="screen-window confirm-window">
 
             <header class="screen-header">
-
                 <h2>INICIAR NOVA CAMPANHA?</h2>
-
             </header>
 
             <div class="screen-content">
@@ -360,11 +358,8 @@
             <div class="stats">
 
                 <div class="stat">
-
                     <small>NÍVEL</small>
-
                     <strong id="level">01</strong>
-
                 </div>
 
                 <div class="experience">
@@ -410,12 +405,10 @@
                     <div class="controls">
 
                         <span>
-
                             <kbd>W</kbd>
                             <kbd>A</kbd>
                             <kbd>S</kbd>
                             <kbd>D</kbd> Mover
-
                         </span>
 
                         <span>
@@ -459,8 +452,7 @@
 
                         <p id="current-description"></p>
 
-                        <div class="danger"
-                             id="threat-status">
+                        <div class="danger" id="threat-status">
                             ▲ AMEAÇA DETECTADA
                         </div>
 
@@ -475,7 +467,7 @@
                     </section>
 
 
-                    <!-- EVIDENCIAS -->
+                    <!-- EVIDÊNCIAS -->
 
                     <section class="panel">
 
@@ -495,9 +487,7 @@
 
                         <p id="sidebar-investigation-status"
                            class="investigation-status">
-
                             INVESTIGAÇÃO BLOQUEADA
-
                         </p>
 
                         <button id="open-inventory">
@@ -520,53 +510,62 @@
                         <div class="performance-grid">
 
                             <div>
-
                                 <small>PONTUAÇÃO</small>
-
-                                <strong id="sidebar-score">
-                                    —
-                                </strong>
-
+                                <strong id="sidebar-score">—</strong>
                             </div>
 
                             <div>
-
                                 <small>RANK</small>
-
-                                <strong id="sidebar-grade">
-                                    —
-                                </strong>
-
+                                <strong id="sidebar-grade">—</strong>
                             </div>
 
                         </div>
 
-                        <button id="open-current-report"
-                                disabled>
+                        <button id="open-current-report" disabled>
                             ▥ Ver relatório
                         </button>
 
                     </section>
 
 
-                    <!-- ASSISTENTE CYBER -->
+                    <!-- ASSISTENTE CYBER AI -->
 
-                    <section class="panel">
+                    <section class="panel cyber-ai-panel">
 
                         <small class="tag">
-                            ASSISTENTE VIRTUAL
+                            ARTIFICIAL INTELLIGENCE
                         </small>
 
-                        <h2>CYBER</h2>
+                        <h2>CYBER AI</h2>
 
                         <div class="robot-avatar">
                             [ ◉_◉ ]
+                        </div>
+
+                        <div id="cyber-ai-status"
+                             class="cyber-ai-status"
+                             role="status">
+                            ◆ ANÁLISE INTELIGENTE
                         </div>
 
                         <p id="bot-message">
                             Olá, analista! Colete as evidências
                             e investigue os incidentes.
                         </p>
+
+                        <div class="ai-engine-info">
+
+                            <small>MOTOR DE ANÁLISE</small>
+
+                            <strong id="cyber-ai-model">
+                                GEMINI 3.5 FLASH-LITE
+                            </strong>
+
+                            <small>
+                                Feedback após a investigação
+                            </small>
+
+                        </div>
 
                     </section>
 
@@ -576,7 +575,8 @@
 
             <footer class="game-footer">
 
-                CYBER DEFENSE AI — V0.7.0 |
+                CYBER DEFENSE AI — V0.8.0 |
+                ARTIFICIAL INTELLIGENCE UPDATE |
                 AMBIENTE SIMULADO — DADOS FICTÍCIOS
 
             </footer>
@@ -586,7 +586,7 @@
     </div>
 
 
-    <!-- INVENTARIO -->
+    <!-- INVENTÁRIO -->
 
     <section id="inventory-screen"
              class="screen-overlay" hidden>
@@ -610,7 +610,8 @@
 
                 </div>
 
-                <button id="close-inventory">
+                <button id="close-inventory"
+                        aria-label="Fechar inventário">
                     ✕
                 </button>
 
@@ -642,15 +643,12 @@
                     Selecione uma evidência coletada.
                 </div>
 
-                <p id="inventory-message"
-                   role="status"></p>
+                <p id="inventory-message" role="status"></p>
 
             </div>
 
             <footer class="inventory-footer">
-
                 [I] Inventário | [ESC] Fechar
-
             </footer>
 
         </div>
@@ -658,7 +656,7 @@
     </section>
 
 
-    <!-- TERMINAL DE INVESTIGACAO -->
+    <!-- TERMINAL DE INVESTIGAÇÃO -->
 
     <div id="mission"
          class="terminal-overlay" hidden>
@@ -686,7 +684,8 @@
 
                 </div>
 
-                <button id="close-terminal">
+                <button id="close-terminal"
+                        aria-label="Fechar terminal">
                     ✕
                 </button>
 
@@ -695,38 +694,28 @@
             <div class="terminal-content">
 
 
-                <!-- METRICAS -->
+                <!-- MÉTRICAS -->
 
                 <div class="terminal-metrics">
 
                     <div class="metric">
-
                         <small id="metric-label"></small>
-
                         <strong id="metric-value"></strong>
-
                     </div>
 
                     <div class="metric">
-
                         <small>NÍVEL DE RISCO</small>
-
                         <strong id="risk-level"></strong>
-
                     </div>
 
                     <div class="metric">
-
                         <small>INTERVALO</small>
-
                         <strong id="metric-interval"></strong>
-
                     </div>
 
                 </div>
 
-                <div class="danger"
-                     id="terminal-alert">
+                <div class="danger" id="terminal-alert">
                     ▲ AMEAÇA DETECTADA
                 </div>
 
@@ -739,14 +728,12 @@
                     REGISTROS DE SEGURANÇA
                 </div>
 
-                <div id="terminal-logs"
-                     class="logs"></div>
+                <div id="terminal-logs" class="logs"></div>
 
-                <p class="bot"
-                   id="terminal-bot"></p>
+                <p class="bot" id="terminal-bot"></p>
 
 
-                <!-- COLETA DE EVIDENCIAS -->
+                <!-- COLETA DE EVIDÊNCIAS -->
 
                 <div class="section-label">
                     EVIDÊNCIAS DA OPERAÇÃO
@@ -761,7 +748,7 @@
                 </div>
 
 
-                <!-- INVESTIGACAO BLOQUEADA -->
+                <!-- INVESTIGAÇÃO BLOQUEADA -->
 
                 <div id="investigation-lock"
                      class="investigation-lock">
@@ -775,10 +762,8 @@
                         <h3>INVESTIGAÇÃO BLOQUEADA</h3>
 
                         <p id="investigation-lock-message">
-
                             Colete todas as seis evidências
                             para iniciar a análise.
-
                         </p>
 
                     </div>
@@ -786,7 +771,7 @@
                 </div>
 
 
-                <!-- ETAPAS DA INVESTIGACAO -->
+                <!-- ETAPAS DA INVESTIGAÇÃO -->
 
                 <section id="investigation-panel"
                          class="investigation-panel"
@@ -806,35 +791,26 @@
 
                         <div id="step-hypothesis"
                              class="investigation-step active">
-
                             <span>01</span>
-
                             DIAGNÓSTICO
-
                         </div>
 
                         <div id="step-correlation"
                              class="investigation-step">
-
                             <span>02</span>
-
                             CORRELAÇÃO
-
                         </div>
 
                         <div id="step-decision"
                              class="investigation-step">
-
                             <span>03</span>
-
                             RESPOSTA
-
                         </div>
 
                     </div>
 
 
-                    <!-- ETAPA 1: HIPOTESE -->
+                    <!-- ETAPA 1: HIPÓTESE -->
 
                     <section id="hypothesis-section"
                              class="investigation-section">
@@ -854,7 +830,7 @@
                     </section>
 
 
-                    <!-- ETAPA 2: CORRELACAO -->
+                    <!-- ETAPA 2: CORRELAÇÃO -->
 
                     <section id="correlation-section"
                              class="investigation-section">
@@ -864,10 +840,8 @@
                         </div>
 
                         <p>
-
                             Selecione as três evidências
                             que melhor sustentam sua hipótese.
-
                         </p>
 
                         <div class="correlation-counter">
@@ -891,7 +865,7 @@
                     </section>
 
 
-                    <!-- ETAPA 3: DECISAO -->
+                    <!-- ETAPA 3: DECISÃO -->
 
                     <section id="decision-section"
                              class="investigation-section">
@@ -901,10 +875,8 @@
                         </div>
 
                         <p>
-
                             Escolha a ação mais adequada
                             para responder ao incidente.
-
                         </p>
 
                         <div id="mission-actions"
@@ -913,9 +885,23 @@
                     </section>
 
 
-                    <!-- CONFIRMACAO -->
+                    <!-- CONFIRMAÇÃO -->
 
                     <div class="investigation-submit">
+
+                        <div class="ai-analysis-notice">
+
+                            <small class="tag">
+                                ◆ CYBER AI ENGINE
+                            </small>
+
+                            <p>
+                                Após concluir a investigação,
+                                o CYBER analisará seu desempenho
+                                e fornecerá feedback personalizado.
+                            </p>
+
+                        </div>
 
                         <p id="investigation-message"
                            role="status"
@@ -939,23 +925,46 @@
                 </section>
 
 
+                <!-- PROCESSAMENTO DA IA -->
+
+                <div id="ai-processing"
+                     class="ai-processing"
+                     role="status"
+                     aria-live="polite"
+                     hidden>
+
+                    <div class="ai-spinner"></div>
+
+                    <div>
+
+                        <small class="tag">
+                            CYBER // NEURAL ANALYSIS
+                        </small>
+
+                        <h3>ANALISANDO INVESTIGAÇÃO...</h3>
+
+                        <p id="ai-processing-message">
+                            Processando evidências e preparando
+                            seu feedback personalizado.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
                 <!-- RESULTADO -->
 
                 <p id="result"
                    role="status"
                    aria-live="polite"></p>
 
-                <button id="view-terminal-report"
-                        hidden>
-
+                <button id="view-terminal-report" hidden>
                     ▥ VISUALIZAR RELATÓRIO
-
                 </button>
 
                 <button id="next-mission" hidden>
-
                     PRÓXIMA MISSÃO ▶
-
                 </button>
 
             </div>
@@ -963,9 +972,7 @@
             <footer class="terminal-footer">
 
                 <button id="reset">
-
                     ↻ Reiniciar missão
-
                 </button>
 
                 <span>[ESC] Fechar terminal</span>
@@ -977,7 +984,7 @@
     </div>
 
 
-    <!-- RELATORIO FINAL DA INVESTIGACAO -->
+    <!-- RELATÓRIO FINAL -->
 
     <section id="report-screen"
              class="screen-overlay"
@@ -1006,9 +1013,7 @@
 
                 <button id="close-report"
                         aria-label="Fechar relatório">
-
                     ✕
-
                 </button>
 
             </header>
@@ -1036,18 +1041,14 @@
 
                         <div class="report-score-value">
 
-                            <strong id="report-score">
-                                0
-                            </strong>
+                            <strong id="report-score">0</strong>
 
                             <span>/ 100</span>
 
                         </div>
 
                         <div class="report-score-track">
-
                             <div id="report-score-bar"></div>
-
                         </div>
 
                         <p id="report-grade-label"></p>
@@ -1117,9 +1118,7 @@
                         </div>
 
                         <div class="report-progress-track">
-
                             <div id="report-evidence-bar"></div>
-
                         </div>
 
                     </div>
@@ -1137,9 +1136,7 @@
                         </div>
 
                         <div class="report-progress-track">
-
                             <div id="report-diagnosis-bar"></div>
-
                         </div>
 
                     </div>
@@ -1157,9 +1154,7 @@
                         </div>
 
                         <div class="report-progress-track">
-
                             <div id="report-correlation-bar"></div>
-
                         </div>
 
                     </div>
@@ -1177,9 +1172,7 @@
                         </div>
 
                         <div class="report-progress-track">
-
                             <div id="report-decision-bar"></div>
-
                         </div>
 
                     </div>
@@ -1187,7 +1180,7 @@
                 </div>
 
 
-                <!-- DIAGNOSTICO -->
+                <!-- DIAGNÓSTICO -->
 
                 <div class="section-label">
                     RESULTADO DO DIAGNÓSTICO
@@ -1214,7 +1207,7 @@
                 </div>
 
 
-                <!-- EVIDENCIAS -->
+                <!-- EVIDÊNCIAS -->
 
                 <div class="section-label">
                     CORRELAÇÃO DE EVIDÊNCIAS
@@ -1225,7 +1218,7 @@
                 </div>
 
 
-                <!-- DECISAO -->
+                <!-- DECISÃO -->
 
                 <div class="section-label">
                     RESPOSTA AO INCIDENTE
@@ -1244,23 +1237,44 @@
                 </div>
 
 
-                <!-- FEEDBACK DO CYBER -->
+                <!-- FEEDBACK DO CYBER AI -->
 
-                <div class="report-cyber">
+                <div class="report-cyber report-cyber-ai">
 
                     <div class="robot-avatar">
                         [ ◉_◉ ]
                     </div>
 
-                    <div>
+                    <div class="ai-feedback-content">
 
                         <small class="tag">
-                            CYBER // PERFORMANCE ANALYSIS
+                            CYBER // INTELLIGENT PERFORMANCE ANALYSIS
                         </small>
 
-                        <h3>FEEDBACK DO ANALISTA</h3>
+                        <h3>FEEDBACK DO CYBER</h3>
+
+                        <div id="report-ai-source"
+                             class="report-ai-source">
+                            ORIGEM DO FEEDBACK: NÃO IDENTIFICADA
+                        </div>
 
                         <p id="report-feedback"></p>
+
+                        <div class="ai-feedback-meta">
+
+                            <small id="report-ai-model"></small>
+
+                            <small>
+                                ANÁLISE EDUCACIONAL
+                            </small>
+
+                        </div>
+
+                        <p class="ai-disclaimer">
+                            O feedback gerado por IA pode conter
+                            imprecisões. A pontuação e o XP são
+                            calculados pelas regras do jogo.
+                        </p>
 
                     </div>
 
@@ -1275,9 +1289,7 @@
             <footer class="report-footer">
 
                 <button id="report-back">
-
                     ◀ VOLTAR
-
                 </button>
 
                 <button id="report-next"
@@ -1295,7 +1307,7 @@
     </section>
 
 
-    <!-- NOTIFICACOES -->
+    <!-- NOTIFICAÇÕES -->
 
     <div id="evidence-notification"
          role="status"
@@ -1308,7 +1320,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 
-    <script src="{{ url_for('static', filename='js/game.js', v='070') }}"></script>
+    <script src="{{ url_for('static', filename='js/game.js', v='080') }}"></script>
 
 </body>
 

@@ -3248,6 +3248,28 @@ function renderReport(report) {
     if (!report) return;
 
     displayedReport = report;
+        const isGemini = report.feedback_source === "gemini";
+
+    const aiSource = document.getElementById("report-ai-source");
+    const aiModel = document.getElementById("report-ai-model");
+
+    if (aiSource) {
+        aiSource.textContent = isGemini
+            ? "● FEEDBACK GERADO POR INTELIGÊNCIA ARTIFICIAL"
+            : "◆ FEEDBACK GERADO PELO SISTEMA LOCAL";
+
+        aiSource.classList.remove("online", "fallback");
+
+        aiSource.classList.add(
+            isGemini ? "online" : "fallback"
+        );
+    }
+
+    if (aiModel) {
+        aiModel.textContent = isGemini
+            ? "MODELO: " + (report.ai_model || "Gemini")
+            : "MODELO: MOTOR LOCAL";
+    }
 
     text(
         "#report-code",
@@ -3875,4 +3897,359 @@ if (document.readyState === "loading") {
 /* ==========================================
    FIM DA ATUALIZAÇÃO V0.7.0
 ========================================== */
+/* ==========================================
+   CYBER DEFENSE AI - V0.8.0
+   ARTIFICIAL INTELLIGENCE UPDATE
+========================================== */
 
+const CYBER_AI_MODEL = "gemini-3.5-flash-lite";
+
+let aiProcessing = false;
+
+const previousSubmitInvestigationV080 = submitInvestigation;
+const previousRenderReportV080 = renderReport;
+const previousUpdatePerformanceV080 = updatePerformance;
+const previousCloseTerminalV080 = closeTerminal;
+
+
+/* ==========================================
+   STATUS DA INTELIGÊNCIA ARTIFICIAL
+========================================== */
+
+function setCyberAIStatus(message, state = "idle") {
+
+    const element = $("#cyber-ai-status");
+
+    if (!element) return;
+
+    element.textContent = message;
+
+    element.classList.remove(
+        "idle",
+        "online",
+        "processing",
+        "fallback"
+    );
+
+    element.classList.add(state);
+}
+
+
+/* ==========================================
+   PROCESSAMENTO DA IA
+========================================== */
+
+function setAIProcessing(value) {
+
+    aiProcessing = value;
+
+    hidden("#ai-processing", !value);
+
+    const button = $("#submit-investigation");
+
+    if (button) {
+
+        button.textContent = value
+            ? "◆ CYBER ANALISANDO..."
+            : "◆ CONCLUIR INVESTIGAÇÃO";
+
+        if (value) {
+            button.disabled = true;
+        }
+    }
+
+    if (value) {
+
+        setCyberAIStatus(
+            "◆ PROCESSANDO INVESTIGAÇÃO",
+            "processing"
+        );
+
+        text(
+            "#ai-processing-message",
+            "Analisando seu diagnóstico, evidências e resposta operacional."
+        );
+
+        text(
+            "#bot-message",
+            "Estou analisando os resultados da sua investigação."
+        );
+
+    } else {
+
+        updateCyberAIStatus();
+    }
+}
+
+
+/* ==========================================
+   IDENTIFICAÇÃO DA ORIGEM DO FEEDBACK
+========================================== */
+
+function updateCyberAIStatus() {
+
+    if (aiProcessing) return;
+
+    if (!currentReport) {
+
+        setCyberAIStatus(
+            "◆ AGUARDANDO INVESTIGAÇÃO",
+            "idle"
+        );
+
+        text(
+            "#cyber-ai-model",
+            CYBER_AI_MODEL.toUpperCase()
+        );
+
+        return;
+    }
+
+    const generatedByAI =
+        currentReport.feedback_source === "gemini";
+
+    if (generatedByAI) {
+
+        setCyberAIStatus(
+            "● FEEDBACK GERADO POR IA",
+            "online"
+        );
+
+        text(
+            "#cyber-ai-model",
+            (currentReport.ai_model || CYBER_AI_MODEL)
+                .toUpperCase()
+        );
+
+    } else {
+
+        setCyberAIStatus(
+            "◆ FEEDBACK LOCAL",
+            "fallback"
+        );
+
+        text(
+            "#cyber-ai-model",
+            "MOTOR LOCAL"
+        );
+    }
+}
+
+
+/* ==========================================
+   ENVIO DA INVESTIGAÇÃO
+========================================== */
+
+submitInvestigation = async function () {
+
+    if (
+        busy ||
+        aiProcessing ||
+        missionCompleted ||
+        !currentMission ||
+        !investigationData ||
+        !investigationData.ready
+    ) {
+        return;
+    }
+
+    if (
+        !selectedHypothesis ||
+        !selectedDecision ||
+        selectedEvidence.size !==
+            investigationData.required_selection
+    ) {
+
+        investigationMessage(
+            "Complete todas as etapas.",
+            true
+        );
+
+        return;
+    }
+
+    setAIProcessing(true);
+
+    try {
+
+        const processingPanel = $("#ai-processing");
+
+        if (processingPanel) {
+
+            processingPanel.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+
+        await previousSubmitInvestigationV080();
+
+        if (currentReport) {
+
+            if (
+                currentReport.feedback_source === "gemini"
+            ) {
+
+                text(
+                    "#bot-message",
+                    "Análise inteligente concluída! Consulte seu relatório."
+                );
+
+            } else {
+
+                text(
+                    "#bot-message",
+                    "Investigação concluída com feedback local."
+                );
+            }
+        }
+
+    } catch (error) {
+
+        showError(error);
+
+    } finally {
+
+        setAIProcessing(false);
+
+        updateInvestigationControls();
+    }
+};
+
+
+/* ==========================================
+   RELATÓRIO COM INTELIGÊNCIA ARTIFICIAL
+========================================== */
+
+renderReport = function (report) {
+
+    if (!report) return;
+
+    previousRenderReportV080(report);
+
+    const generatedByAI =
+        report.feedback_source === "gemini";
+
+    const sourceElement = $("#report-ai-source");
+
+    if (sourceElement) {
+
+        sourceElement.classList.remove(
+            "online",
+            "fallback"
+        );
+
+        if (generatedByAI) {
+
+            sourceElement.textContent =
+                "● FEEDBACK GERADO POR INTELIGÊNCIA ARTIFICIAL";
+
+            sourceElement.classList.add("online");
+
+        } else {
+
+            sourceElement.textContent =
+                "◆ FEEDBACK GERADO PELO SISTEMA LOCAL";
+
+            sourceElement.classList.add("fallback");
+        }
+    }
+
+    text(
+        "#report-ai-model",
+        generatedByAI
+            ? `MODELO: ${report.ai_model || CYBER_AI_MODEL}`
+            : "MODELO: MOTOR LOCAL"
+    );
+
+    text(
+        "#report-feedback",
+        report.feedback ||
+        "Feedback não disponível."
+    );
+
+    updateCyberAIStatus();
+};
+
+
+/* ==========================================
+   ATUALIZAÇÃO DO PAINEL
+========================================== */
+
+updatePerformance = function () {
+
+    previousUpdatePerformanceV080();
+
+    updateCyberAIStatus();
+};
+
+
+/* ==========================================
+   PROTEÇÃO DURANTE O PROCESSAMENTO
+========================================== */
+
+closeTerminal = function () {
+
+    if (aiProcessing) return;
+
+    previousCloseTerminalV080();
+};
+
+
+/* ==========================================
+   INICIALIZAÇÃO V0.8.0
+========================================== */
+
+function initializeV080() {
+
+    const submitButton = $("#submit-investigation");
+
+    if (submitButton) {
+
+        submitButton.removeEventListener(
+            "click",
+            previousSubmitInvestigationV080
+        );
+
+        submitButton.removeEventListener(
+            "click",
+            submitInvestigation
+        );
+
+        submitButton.addEventListener(
+            "click",
+            submitInvestigation
+        );
+    }
+
+    hidden("#ai-processing", true);
+
+    updateCyberAIStatus();
+
+    console.log(
+        "CYBER DEFENSE AI V0.8.0 — " +
+        "Artificial Intelligence Update"
+    );
+
+    console.log(
+        "CYBER AI MODEL: " + CYBER_AI_MODEL
+    );
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeV080,
+        { once: true }
+    );
+
+} else {
+
+    initializeV080();
+}
+
+
+/* ==========================================
+   FIM DA ATUALIZAÇÃO V0.8.0
+========================================== */

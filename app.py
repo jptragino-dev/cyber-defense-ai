@@ -5,6 +5,11 @@ from contextlib import contextmanager
 import sqlite3
 import os
 import json
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+load_dotenv(Path(__file__).with_name(".env"))
 
 app = Flask(__name__)
 app.json.ensure_ascii = False
@@ -12,8 +17,10 @@ app.secret_key = os.environ.get(
     "SECRET_KEY", "dev-only-change-before-deployment"
 )
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 DB = Path(__file__).with_name("game.db")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 # ==========================================
@@ -611,6 +618,41 @@ def generate_feedback(
     return " ".join(messages)
 
 
+def generate_ai_feedback(report):
+    fallback = report["feedback"]
+    if not GEMINI_API_KEY:
+        return fallback, "local"
+    try:
+        context = {key: report[key] for key in (
+            "title", "score", "grade", "hypothesis_label",
+            "correct_hypothesis", "hypothesis_correct", "correlation_score",
+            "decision_label", "decision_message", "explanation"
+        )}
+        context["evidences"] = [
+            {"registro": item["description"],
+             "selecionada": item["id"] in report["selected_evidence"],
+             "relevante": item["id"] in report["correct_evidence"]}
+            for item in report["evidences"]
+        ]
+        with genai.Client(api_key=GEMINI_API_KEY,
+            http_options=types.HttpOptions(timeout=15000,
+                retry_options=types.HttpRetryOptions(attempts=1))) as client:
+            response = client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=json.dumps(context, ensure_ascii=False),
+                config=types.GenerateContentConfig(
+                    system_instruction=("Você é CYBER, assistente de um jogo educacional de segurança cibernética. "
+                        "Analise a investigação fictícia em português brasileiro. Explique acertos, erros e uma recomendação defensiva. "
+                        "Não invente evidências, não altere pontuação, classificação ou XP. "
+                        "Não forneça instruções de ataque. Use até 100 palavras, sem Markdown."),
+                    temperature=0.4, max_output_tokens=512))
+            feedback = (response.text or "").strip()
+        return (feedback[:1500], "gemini") if feedback else (fallback, "local")
+    except Exception as error:
+        app.logger.warning("CYBER AI indisponível: %s", type(error).__name__)
+        return fallback, "local"
+
+
 def get_report(db, mission_id):
 
     row = db.execute("""
@@ -625,6 +667,8 @@ def get_report(db, mission_id):
 
     report = json.loads(row["report_json"])
     report["created_at"] = row["created_at"]
+    report.setdefault("feedback_source", "local")
+    report.setdefault("ai_model", None)
 
     return report
 
@@ -1019,12 +1063,31 @@ def decision():
             VALUES ('local', ?, ?, ?)
         """, (mission_id, choice, report["xp"]))
 
+        saved_report = get_report(db, mission_id)
+        saved_id = db.execute(
+            "SELECT id FROM investigation_reports WHERE player = 'local' AND mission_id = ?",
+            (mission_id,)
+        ).fetchone()["id"]
+
+    # A chamada externa ocorre após o commit e fechamento do banco.
+    feedback, source = generate_ai_feedback(saved_report)
+    saved_report["feedback"] = feedback
+    saved_report["feedback_source"] = source
+    saved_report["ai_model"] = GEMINI_MODEL if source == "gemini" else None
+
+    with connect() as db:
+        cursor = db.execute(
+            "UPDATE investigation_reports SET feedback = ?, report_json = ? WHERE id = ? AND player = 'local'",
+            (feedback, json.dumps(saved_report, ensure_ascii=False), saved_id)
+        )
+        if not cursor.rowcount:
+            return jsonify(error="A investigação foi reiniciada."), 409
         return jsonify({
-            "message": report["decision_message"],
-            "xp": report["xp"],
-            "score": report["score"],
-            "grade": report["grade"],
-            "report": get_report(db, mission_id),
+            "message": saved_report["decision_message"],
+            "xp": saved_report["xp"],
+            "score": saved_report["score"],
+            "grade": saved_report["grade"],
+            "report": saved_report,
             "status": get_status(db)
         })
 
