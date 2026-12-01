@@ -1287,6 +1287,10 @@ async function openInventory() {
     resetKeys();
 
     inventoryOpen = true;
+    
+    if (window.CyberAudio) {
+    window.CyberAudio.play("notification").catch(() => {});
+}
 
     hidden("#inventory-screen", false);
 
@@ -4253,3 +4257,475 @@ if (document.readyState === "loading") {
 /* ==========================================
    FIM DA ATUALIZAÇÃO V0.8.0
 ========================================== */
+
+// ======================================================
+// CYBER DEFENSE AI
+// V0.9.0 - EXPERIENCE UPDATE
+// SOUND EFFECTS INTEGRATION
+// ======================================================
+
+(function initializeSoundEffectsV090() {
+
+    "use strict";
+
+    if (window.cyberSoundEffectsInitialized) return;
+
+    if (!window.CyberAudio) {
+        console.warn("CYBER AUDIO: motor indisponível.");
+        return;
+    }
+
+    window.cyberSoundEffectsInitialized = true;
+
+    // Reprodução segura de áudio
+
+    function playSound(name) {
+
+        try {
+
+            window.CyberAudio.play(name).catch(error => {
+                console.warn("CYBER AUDIO:", error);
+            });
+
+        } catch (error) {
+
+            console.warn("CYBER AUDIO:", error);
+
+        }
+    }
+
+    // Sons dos botões e menus
+
+    document.addEventListener("click", function (event) {
+
+        if (!(event.target instanceof Element)) return;
+
+        const button = event.target.closest("button");
+
+        if (button && !button.disabled) {
+            playSound("click");
+        }
+
+    }, true);
+
+    // Integração com a API do jogo
+
+    const originalApi = api;
+
+    api = async function (url, method = "GET", data = null) {
+
+        const previousCount =
+            Number(inventoryData?.collected || 0);
+
+        let response;
+
+        try {
+
+            response = await originalApi(url, method, data);
+
+        } catch (error) {
+
+            if (method === "POST") {
+                playSound("error");
+            }
+
+            throw error;
+        }
+
+        if (method === "POST") {
+
+            // Coleta de evidências
+
+            if (url === "/api/evidence/collect") {
+
+                const newCount =
+                    Number(response.inventory?.collected || 0);
+
+                if (newCount > previousCount) {
+
+                    playSound("collect");
+
+                }
+            }
+
+            // Conclusão da investigação
+
+            if (
+                url === "/api/investigation/submit" ||
+                url === "/api/decision"
+            ) {
+
+                if (response.report) {
+
+                    const score = Number(response.report.score);
+
+                    if (score >= 70) {
+
+                        playSound("success");
+
+                    } else {
+
+                        playSound("warning");
+
+                    }
+                }
+            }
+        }
+
+        return response;
+    };
+
+    // Abertura do terminal SOC
+
+    const originalOpenTerminal = openTerminal;
+
+    openTerminal = function (...args) {
+
+        const wasOpen = terminalOpen;
+
+        const result =
+            originalOpenTerminal.apply(this, args);
+
+        if (!wasOpen && terminalOpen) {
+
+            playSound("terminal");
+
+        }
+
+        return result;
+    };
+
+    // Interação com o assistente CYBER
+
+    const originalTalkToRobot = talkToRobot;
+
+    talkToRobot = function (...args) {
+
+        const wasOpen = dialogueOpen;
+
+        const result =
+            originalTalkToRobot.apply(this, args);
+
+        if (!wasOpen && dialogueOpen) {
+
+            playSound("dialogue");
+
+        }
+
+        return result;
+    };
+
+    // Transição entre ambientes
+
+    const originalChangeRoom = changeRoom;
+
+    changeRoom = function (...args) {
+
+        const wasTransitioning = roomTransition;
+
+        const result =
+            originalChangeRoom.apply(this, args);
+
+        if (!wasTransitioning && roomTransition) {
+
+            playSound("transition");
+
+        }
+
+        return result;
+    };
+
+    console.log(
+        "CYBER DEFENSE AI V0.9.0 - SOUND EFFECTS ACTIVE"
+    );
+
+})();
+
+// ======================================================
+// CYBER DEFENSE AI
+// V0.9.0 - VISUAL EFFECTS ENGINE
+// ======================================================
+
+(function initializeVisualEffectsV090() {
+
+    "use strict";
+
+    if (window.cyberVisualEffectsInitialized) return;
+
+    window.cyberVisualEffectsInitialized = true;
+
+    function effectsEnabled() {
+
+        return !window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+    }
+
+    // Onda de energia
+
+    function createEnergyPulse(scene, x, y, color) {
+
+        if (!scene || !effectsEnabled()) return;
+
+        const ring = scene.add.circle(
+            x,
+            y,
+            12,
+            color,
+            0
+        );
+
+        ring.setStrokeStyle(2, color, 0.9);
+        ring.setDepth(18);
+
+        scene.tweens.add({
+
+            targets: ring,
+
+            scaleX: 4,
+            scaleY: 4,
+
+            alpha: 0,
+
+            duration: 650,
+
+            ease: "Cubic.Out",
+
+            onComplete: () => {
+                ring.destroy();
+            }
+
+        });
+
+    }
+
+    // Partículas digitais de coleta
+
+    function createEvidenceParticles(scene, x, y) {
+
+        if (!scene || !effectsEnabled()) return;
+
+        for (let i = 0; i < 12; i++) {
+
+            const angle =
+                (Math.PI * 2 / 12) * i;
+
+            const distance =
+                Phaser.Math.Between(25, 55);
+
+            const particle = scene.add.rectangle(
+
+                x,
+                y,
+                5,
+                5,
+
+                i % 2 === 0
+                    ? 0xfacc15
+                    : 0x46e5f5
+
+            );
+
+            particle.setDepth(20);
+
+            scene.tweens.add({
+
+                targets: particle,
+
+                x: x + Math.cos(angle) * distance,
+
+                y: y + Math.sin(angle) * distance,
+
+                alpha: 0,
+
+                scaleX: 0,
+                scaleY: 0,
+
+                angle: 180,
+
+                duration: 600,
+
+                ease: "Cubic.Out",
+
+                onComplete: () => {
+                    particle.destroy();
+                }
+
+            });
+
+        }
+
+        createEnergyPulse(
+            scene,
+            x,
+            y,
+            0xfacc15
+        );
+
+    }
+
+    // Texto flutuante de confirmação
+
+    function createFloatingText(scene, x, y, message) {
+
+        if (!scene || !effectsEnabled()) return;
+
+        const label = scene.add.text(
+
+            x,
+            y - 15,
+
+            message,
+
+            {
+                fontFamily: "monospace",
+                fontSize: "12px",
+                fontStyle: "bold",
+                color: "#55e6a5",
+                stroke: "#07101d",
+                strokeThickness: 4
+            }
+
+        );
+
+        label.setOrigin(0.5);
+        label.setDepth(25);
+
+        scene.tweens.add({
+
+            targets: label,
+
+            y: y - 65,
+
+            alpha: 0,
+
+            duration: 1300,
+
+            ease: "Cubic.Out",
+
+            onComplete: () => {
+                label.destroy();
+            }
+
+        });
+
+    }
+
+    // Integração com a coleta de evidências
+
+    const originalCollectEvidenceV090 =
+        collectEvidence;
+
+    collectEvidence = async function (marker) {
+
+        const previousCount =
+            Number(inventoryData?.collected || 0);
+
+        const missionId = currentMission?.id;
+
+        const room = currentRoom;
+
+        const scene = sceneRef;
+
+        const x = marker?.x;
+        const y = marker?.y;
+
+        const result =
+            await originalCollectEvidenceV090.apply(
+                this,
+                arguments
+            );
+
+        const newCount =
+            Number(inventoryData?.collected || 0);
+
+        if (
+
+            newCount > previousCount &&
+            currentMission?.id === missionId &&
+            currentRoom === room &&
+            sceneRef === scene &&
+            gameActive &&
+            Number.isFinite(x) &&
+            Number.isFinite(y)
+
+        ) {
+
+            try {
+
+                createEvidenceParticles(
+                    scene,
+                    x,
+                    y
+                );
+
+                createFloatingText(
+                    scene,
+                    x,
+                    y,
+                    "+1 EVIDÊNCIA"
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    "CYBER VISUAL EFFECTS:",
+                    error
+                );
+
+            }
+
+        }
+
+        return result;
+
+    };
+
+    // Efeito de entrada nos ambientes
+
+    const originalBuildRoomV090 = buildRoom;
+
+    buildRoom = function (...args) {
+
+        const result =
+            originalBuildRoomV090.apply(
+                this,
+                args
+            );
+
+        if (sceneRef && player) {
+
+            try {
+
+                createEnergyPulse(
+
+                    sceneRef,
+
+                    player.x,
+                    player.y,
+
+                    0x46e5f5
+
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    "CYBER ROOM EFFECT:",
+                    error
+                );
+
+            }
+
+        }
+
+        return result;
+
+    };
+
+    console.log(
+        "CYBER DEFENSE AI V0.9.0 - VISUAL EFFECTS ACTIVE"
+    );
+
+})();

@@ -1,16 +1,237 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Cyber Defense AI</title>
+
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css', v='080') }}">
+          href="{{ url_for('static', filename='css/style.css', v='090-2') }}">
+
+    <!-- =========================================
+         V0.9.0 - VISUAL EXPERIENCE
+    ========================================== -->
+
+    <style>
+
+        #game {
+            position: relative;
+            overflow: hidden;
+            outline: 2px solid #46e5f5;
+            box-shadow: 0 0 18px #46e5f570;
+            animation: cyberWorldGlow 4s ease-in-out infinite;
+        }
+
+        #game::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                #46e5f5,
+                transparent
+            );
+            box-shadow: 0 0 14px #46e5f5;
+            opacity: 0.65;
+            pointer-events: none;
+            z-index: 20;
+            animation: cyberWorldScan 6s linear infinite;
+        }
+
+        @keyframes cyberWorldGlow {
+
+            0%, 100% {
+                box-shadow: 0 0 15px #46e5f550;
+            }
+
+            50% {
+                box-shadow: 0 0 28px #46e5f590;
+            }
+
+        }
+
+        @keyframes cyberWorldScan {
+
+            from {
+                top: 0;
+            }
+
+            to {
+                top: calc(100% - 3px);
+            }
+
+        }
+
+        @keyframes cyberWindowOpen {
+
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+        }
+
+        @keyframes cyberRobotPulse {
+
+            0%, 100% {
+                text-shadow: 0 0 6px #46e5f5;
+            }
+
+            50% {
+                text-shadow: 0 0 18px #46e5f5;
+            }
+
+        }
+
+        @keyframes cyberOnlinePulse {
+
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.65;
+            }
+
+        }
+
+        /* Animação das janelas internas */
+
+        .screen-overlay:not([hidden]),
+        .terminal-overlay:not([hidden]) {
+            animation: none;
+        }
+
+        .screen-overlay:not([hidden]) > .screen-window,
+        .terminal-overlay:not([hidden]) > .terminal-window {
+            animation: cyberWindowOpen 0.45s ease-out;
+        }
+
+        /* Identidade visual do CYBER */
+
+        .robot-avatar {
+            animation: cyberRobotPulse 3s ease-in-out infinite;
+        }
+
+        .cyber-ai-panel {
+            border-color: #46e5f570;
+            box-shadow: 0 0 15px #46e5f515;
+        }
+
+        .cyber-ai-panel:hover {
+            box-shadow: 0 0 22px #46e5f540;
+        }
+
+        .system-label,
+        .location .online {
+            animation: cyberOnlinePulse 3s ease-in-out infinite;
+        }
+
+        .menu-ai-label {
+            color: #46e5f5;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #46e5f560;
+            margin-top: 12px;
+        }
+
+        .experience-label {
+            color: #55e6a5;
+            font-family: monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 8px;
+        }
+
+        /* Feedback visual dos botões */
+
+        .menu-buttons button:not(:disabled):hover,
+        .primary-action:not(:disabled):hover {
+            box-shadow: 0 0 20px #46e5f550;
+        }
+
+        .hypothesis-option.selected,
+        .correlation-card.selected {
+            box-shadow:
+                inset 0 0 15px #46e5f520,
+                0 0 10px #46e5f530;
+        }
+
+        /* Painel de áudio */
+
+        #cyber-audio-controls {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 1300;
+        }
+
+        #cyber-audio-controls[open]
+        .audio-control-content {
+            animation: cyberWindowOpen 0.25s ease-out;
+        }
+
+        /* Acessibilidade */
+
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible {
+            outline: 2px solid #46e5f5;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 600px) {
+
+            #cyber-audio-controls {
+                right: 10px;
+                bottom: 10px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            #game,
+            #game::after,
+            .robot-avatar,
+            .system-label,
+            .location .online,
+            .screen-overlay:not([hidden]) > .screen-window,
+            .terminal-overlay:not([hidden]) > .terminal-window,
+            #cyber-audio-controls[open] .audio-control-content {
+                animation: none !important;
+            }
+
+            #game::after {
+                display: none;
+            }
+
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-    <!-- MENU PRINCIPAL -->
+    <!-- =========================================
+         MENU PRINCIPAL
+    ========================================== -->
 
     <section id="main-menu" class="main-menu">
 
@@ -67,8 +288,12 @@
                 ◆ CYBER AI ENGINE
             </div>
 
+            <div class="experience-label">
+                AUDIO SYSTEM // VISUAL EXPERIENCE
+            </div>
+
             <div class="menu-version">
-                VERSION 0.8.0 // ARTIFICIAL INTELLIGENCE UPDATE
+                VERSION 0.9.0 // EXPERIENCE UPDATE
             </div>
 
         </div>
@@ -76,7 +301,9 @@
     </section>
 
 
-    <!-- MENU DE MISSÕES -->
+    <!-- =========================================
+         MENU DE MISSÕES
+    ========================================== -->
 
     <section id="missions-screen"
              class="screen-overlay" hidden>
@@ -86,11 +313,13 @@
             <header class="screen-header">
 
                 <div>
+
                     <small class="tag">
                         SOC // OPERAÇÕES
                     </small>
 
                     <h2>SELECIONAR MISSÃO</h2>
+
                 </div>
 
                 <button id="close-missions"
@@ -130,7 +359,9 @@
     </section>
 
 
-    <!-- HISTÓRICO DE RELATÓRIOS -->
+    <!-- =========================================
+         HISTÓRICO DE RELATÓRIOS
+    ========================================== -->
 
     <section id="reports-screen"
              class="screen-overlay" hidden>
@@ -203,7 +434,9 @@
     </section>
 
 
-    <!-- CRÉDITOS -->
+    <!-- =========================================
+         CRÉDITOS
+    ========================================== -->
 
     <section id="credits-screen"
              class="screen-overlay" hidden>
@@ -247,6 +480,7 @@
                     <span>CSS3</span>
                     <span>Google Gemini</span>
                     <span>Generative AI</span>
+                    <span>Web Audio API</span>
 
                 </div>
 
@@ -275,6 +509,23 @@
                     a inteligência artificial está indisponível.
                 </p>
 
+                <h3>EXPERIENCE UPDATE</h3>
+
+                <p>
+                    Sistema de áudio desenvolvido com Web Audio API,
+                    efeitos sonoros originais, trilha sonora
+                    procedural, controle de volume e melhorias
+                    na experiência visual do jogador.
+                </p>
+
+                <h3>ORIGINAL SOUNDTRACK</h3>
+
+                <p>
+                    Trilha sonora e efeitos eletrônicos
+                    sintetizados pelo motor de áudio
+                    do próprio projeto.
+                </p>
+
                 <p class="bot">
                     Todos os incidentes e dados apresentados
                     neste jogo são fictícios e destinados
@@ -282,7 +533,7 @@
                 </p>
 
                 <small>
-                    VERSION 0.8.0 — PROJETO EM DESENVOLVIMENTO
+                    VERSION 0.9.0 — PROJETO EM DESENVOLVIMENTO
                 </small>
 
             </div>
@@ -292,7 +543,9 @@
     </section>
 
 
-    <!-- CONFIRMAÇÃO DE NOVO JOGO -->
+    <!-- =========================================
+         CONFIRMAÇÃO DE NOVO JOGO
+    ========================================== -->
 
     <section id="confirm-screen"
              class="screen-overlay" hidden>
@@ -300,7 +553,9 @@
         <div class="screen-window confirm-window">
 
             <header class="screen-header">
+
                 <h2>INICIAR NOVA CAMPANHA?</h2>
+
             </header>
 
             <div class="screen-content">
@@ -333,7 +588,9 @@
     </section>
 
 
-    <!-- INTERFACE PRINCIPAL -->
+    <!-- =========================================
+         INTERFACE PRINCIPAL
+    ========================================== -->
 
     <div id="game-screen" hidden>
 
@@ -575,8 +832,8 @@
 
             <footer class="game-footer">
 
-                CYBER DEFENSE AI — V0.8.0 |
-                ARTIFICIAL INTELLIGENCE UPDATE |
+                CYBER DEFENSE AI — V0.9.0 |
+                EXPERIENCE UPDATE |
                 AMBIENTE SIMULADO — DADOS FICTÍCIOS
 
             </footer>
@@ -586,7 +843,9 @@
     </div>
 
 
-    <!-- INVENTÁRIO -->
+    <!-- =========================================
+         INVENTÁRIO
+    ========================================== -->
 
     <section id="inventory-screen"
              class="screen-overlay" hidden>
@@ -656,7 +915,9 @@
     </section>
 
 
-    <!-- TERMINAL DE INVESTIGAÇÃO -->
+    <!-- =========================================
+         TERMINAL DE INVESTIGAÇÃO
+    ========================================== -->
 
     <div id="mission"
          class="terminal-overlay" hidden>
@@ -791,20 +1052,26 @@
 
                         <div id="step-hypothesis"
                              class="investigation-step active">
+
                             <span>01</span>
                             DIAGNÓSTICO
+
                         </div>
 
                         <div id="step-correlation"
                              class="investigation-step">
+
                             <span>02</span>
                             CORRELAÇÃO
+
                         </div>
 
                         <div id="step-decision"
                              class="investigation-step">
+
                             <span>03</span>
                             RESPOSTA
+
                         </div>
 
                     </div>
@@ -880,7 +1147,8 @@
                         </p>
 
                         <div id="mission-actions"
-                             class="actions"></div>
+                             class="actions">
+                        </div>
 
                     </section>
 
@@ -944,8 +1212,10 @@
                         <h3>ANALISANDO INVESTIGAÇÃO...</h3>
 
                         <p id="ai-processing-message">
+
                             Processando evidências e preparando
                             seu feedback personalizado.
+
                         </p>
 
                     </div>
@@ -957,7 +1227,8 @@
 
                 <p id="result"
                    role="status"
-                   aria-live="polite"></p>
+                   aria-live="polite">
+                </p>
 
                 <button id="view-terminal-report" hidden>
                     ▥ VISUALIZAR RELATÓRIO
@@ -984,7 +1255,9 @@
     </div>
 
 
-    <!-- RELATÓRIO FINAL -->
+    <!-- =========================================
+         RELATÓRIO FINAL
+    ========================================== -->
 
     <section id="report-screen"
              class="screen-overlay"
@@ -1255,7 +1528,9 @@
 
                         <div id="report-ai-source"
                              class="report-ai-source">
+
                             ORIGEM DO FEEDBACK: NÃO IDENTIFICADA
+
                         </div>
 
                         <p id="report-feedback"></p>
@@ -1271,9 +1546,11 @@
                         </div>
 
                         <p class="ai-disclaimer">
+
                             O feedback gerado por IA pode conter
                             imprecisões. A pontuação e o XP são
                             calculados pelas regras do jogo.
+
                         </p>
 
                     </div>
@@ -1307,7 +1584,9 @@
     </section>
 
 
-    <!-- NOTIFICAÇÕES -->
+    <!-- =========================================
+         NOTIFICAÇÕES
+    ========================================== -->
 
     <div id="evidence-notification"
          role="status"
@@ -1316,11 +1595,70 @@
     </div>
 
 
-    <!-- SCRIPTS -->
+    <!-- =========================================
+         V0.9.0 - CONTROLE DE ÁUDIO
+    ========================================== -->
+
+    <details id="cyber-audio-controls">
+
+        <summary>🔊 ÁUDIO</summary>
+
+        <div class="audio-control-content">
+
+            <h4>CYBER // AUDIO SYSTEM</h4>
+
+            <div class="audio-volume-label">
+
+                <label for="cyber-volume">
+                    VOLUME PRINCIPAL
+                </label>
+
+                <span id="cyber-volume-value">
+                    45%
+                </span>
+
+            </div>
+
+            <input
+                type="range"
+                id="cyber-volume"
+                min="0"
+                max="100"
+                value="45"
+            >
+
+            <button
+                id="cyber-mute"
+                type="button"
+                aria-pressed="false"
+            >
+                SILENCIAR ÁUDIO
+            </button>
+
+            <small id="cyber-audio-status">
+                ● AUDIO SYSTEM ONLINE
+            </small>
+
+        </div>
+
+    </details>
+
+
+    <!-- =========================================
+         SCRIPTS
+    ========================================== -->
+
+    <!-- Motor gráfico Phaser -->
 
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 
-    <script src="{{ url_for('static', filename='js/game.js', v='080') }}"></script>
+    <!-- Motor de áudio -->
+
+    <script src="{{ url_for('static', filename='js/audio.js', v='090-2') }}"></script>
+
+    <!-- Motor principal do jogo -->
+
+    <script src="{{ url_for('static', filename='js/game.js', v='090-2') }}"></script>
 
 </body>
 

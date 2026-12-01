@@ -1,12 +1,13 @@
 
 # 🎮 Cyber Defense AI
 
-![Version](https://img.shields.io/badge/version-0.8.0-blue)
+![Version](https://img.shields.io/badge/version-0.9.0-blue)
 ![Python](https://img.shields.io/badge/Python-Backend-yellow)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-orange)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57)
 ![Phaser](https://img.shields.io/badge/Phaser-Game_Engine-purple)
 ![Gemini](https://img.shields.io/badge/Google_Gemini-Artificial_Intelligence-4285F4)
+![Audio](https://img.shields.io/badge/Web_Audio_API-Sound_Engine-00BCD4)
 ![Status](https://img.shields.io/badge/status-in_development-green)
 
 ## 📌 Sobre o projeto
@@ -23,7 +24,7 @@ em ambientes simulados.
 
 O projeto combina tecnologia, aprendizagem,
 inteligência artificial e gamificação para proporcionar
-uma experiência educacional interativa.
+uma experiência educacional interativa e imersiva.
 
 ## 🚀 Funcionalidades
 
@@ -48,7 +49,16 @@ uma experiência educacional interativa.
 - Feedback personalizado utilizando Google Gemini.
 - Identificação da origem do feedback.
 - Sistema de contingência com feedback local.
-- Configuração segura da chave de API por variáveis de ambiente.
+- Gerenciamento de credenciais por variáveis de ambiente.
+- Motor de áudio desenvolvido com Web Audio API.
+- Trilha sonora original e procedural.
+- Efeitos sonoros interativos.
+- Controle de volume e silenciamento.
+- Persistência das preferências de áudio.
+- Animações de interface.
+- Partículas digitais e efeitos de coleta.
+- Iluminação neon e efeitos de escaneamento.
+- Otimização da reprodução sonora.
 
 ## 🤖 Inteligência Artificial
 
@@ -100,10 +110,80 @@ o motor de feedback local.
 
 Essa arquitetura permite que o jogador continue
 suas investigações sem depender permanentemente
-de serviços externos.
+da API de inteligência artificial.
 
 A interface identifica se o feedback foi gerado
 pela inteligência artificial ou pelo sistema local.
+
+## 🎵 Sistema de áudio
+
+Introduzido na versão 0.9.0, o motor de áudio
+foi desenvolvido utilizando a Web Audio API
+e JavaScript.
+
+Os efeitos sonoros e a trilha sonora são sintetizados
+diretamente pelo navegador, sem a necessidade de
+arquivos de áudio externos ou bibliotecas adicionais.
+
+### Trilha sonora original
+
+| Característica | Configuração |
+|---|---|
+| Estilo | Cyberpunk / Eletrônico |
+| Ritmo | 96 BPM |
+| Melodia | Sequência procedural |
+| Baixo | Sintetizador digital |
+| Ambientação | Futurista |
+| Reprodução | Loop contínuo |
+| Tecnologia | Web Audio API |
+
+### Efeitos sonoros
+
+| Interação | Efeito |
+|---|---|
+| Botões e menus | Clique eletrônico |
+| Coleta de evidências | Confirmação digital |
+| Abertura do terminal | Inicialização eletrônica |
+| Abertura do inventário | Notificação sonora |
+| Interação com CYBER | Comunicação robótica |
+| Mudança de ambiente | Transição sonora |
+| Investigação com pontuação igual ou superior a 70 | Sucesso |
+| Investigação abaixo de 70 pontos | Alerta |
+| Falha em operações | Erro sonoro |
+
+### Configurações de áudio
+
+- Controle de volume entre 0% e 100%.
+- Opção de silenciar e reativar o áudio.
+- Preferências armazenadas no localStorage.
+- Painel de controle integrado à interface.
+- Inicialização após interação do jogador.
+- Pausa automática da trilha em abas inativas.
+- Interrupção do temporizador musical ao silenciar.
+- Interrupção da trilha quando o volume chega a zero.
+- Liberação dos recursos das notas após a reprodução.
+
+## ✨ Experiência visual
+
+A versão 0.9.0 introduz melhorias na ambientação
+e na interação visual do jogador.
+
+### Recursos gráficos
+
+- Contorno neon animado nos cenários.
+- Efeito de escaneamento digital.
+- Animações de abertura das interfaces.
+- Iluminação pulsante do assistente CYBER.
+- Animações nas barras de progresso.
+- Destaque visual das opções selecionadas.
+- Partículas digitais na coleta de evidências.
+- Texto flutuante de confirmação de coleta.
+- Ondas de energia na entrada dos ambientes.
+- Remoção automática dos efeitos temporários.
+- Suporte à preferência de movimento reduzido.
+
+Os efeitos são desenvolvidos utilizando CSS3,
+JavaScript e o motor gráfico Phaser.js.
 
 ## 🔎 Sistema de investigação
 
@@ -116,7 +196,7 @@ de avaliação:
 | Diagnóstico do incidente | 30 |
 | Correlação de evidências | 20 |
 | Resposta operacional | 30 |
-| Total | 100 |
+| **Total** | **100** |
 
 O jogador precisa coletar todas as evidências,
 selecionar uma hipótese, correlacionar três registros
@@ -156,10 +236,12 @@ e o feedback educacional do CYBER.
 | JavaScript | Lógica e interatividade |
 | Phaser.js | Motor gráfico do jogo |
 | HTML5 | Estrutura da interface |
-| CSS3 | Estilização e responsividade |
+| CSS3 | Estilização, animações e responsividade |
 | Google Gemini | Inteligência artificial generativa |
 | Google GenAI SDK | Comunicação com a API |
 | Python-dotenv | Variáveis de ambiente |
+| Web Audio API | Síntese e reprodução sonora |
+| LocalStorage | Preferências de áudio |
 | DBeaver | Consulta e análise do banco de dados |
 | Git | Controle de versão |
 | GitHub | Versionamento e hospedagem do código |
@@ -168,22 +250,26 @@ e o feedback educacional do CYBER.
 
 O projeto utiliza uma arquitetura web integrada,
 separando a interface, o processamento das regras
-do jogo, a persistência dos dados e a geração
-de feedback inteligente.
+do jogo, o sistema de áudio, a persistência dos dados
+e a geração de feedback inteligente.
 
 ```mermaid
 flowchart TD
     A[Jogador] --> B[Interface Web]
     B --> C[JavaScript e Phaser.js]
+    B --> M[Motor de Audio]
+    M --> N[Web Audio API]
+    M --> O[LocalStorage]
+    C --> P[Animacoes e efeitos visuais]
     C --> D[REST API - Flask]
-    D --> E[Motor de Investigação]
+    D --> E[Motor de Investigacao]
     E --> F[(SQLite)]
     E --> G[Assistente CYBER]
     G --> H[Google Gemini API]
-    H --> I{Resposta disponível?}
+    H --> I{Resposta disponivel?}
     I -->|Sim| J[Feedback inteligente]
-    I -->|Não| K[Feedback local]
-    J --> L[Relatório de investigação]
+    I -->|Nao| K[Feedback local]
+    J --> L[Relatorio de investigacao]
     K --> L
     L --> F
     L --> B
@@ -218,6 +304,10 @@ O projeto utiliza SQLite para armazenar:
 O banco de dados também pode ser consultado
 e analisado utilizando o DBeaver.
 
+As preferências de áudio são armazenadas localmente
+no navegador, utilizando localStorage, sem necessidade
+de modificar a estrutura do banco de dados.
+
 ## 📂 Estrutura do projeto
 
 ```text
@@ -225,11 +315,15 @@ CYBER-DEFENSE-AI/
 ├── static/
 │   ├── assets/
 │   │   ├── environment/
+│   │   │   ├── soc_room.png
+│   │   │   └── server_room.png
 │   │   ├── npc/
 │   │   └── player/
+│   │       └── cyber_player.png
 │   ├── css/
 │   │   └── style.css
 │   └── js/
+│       ├── audio.js
 │       └── game.js
 ├── templates/
 │   └── index.html
@@ -246,12 +340,15 @@ localmente e não devem ser publicados no repositório.
 
 ## 🎮 Controles
 
-| Tecla | Ação |
+| Tecla ou controle | Ação |
 |---|---|
 | WASD ou setas | Movimentação |
 | E | Interagir e coletar |
 | I | Abrir inventário |
 | ESC | Fechar interface |
+| Botão ÁUDIO | Abrir configurações sonoras |
+| Controle de volume | Ajustar intensidade sonora |
+| Silenciar áudio | Desativar ou reativar os sons |
 
 ## 💻 Como executar
 
@@ -304,6 +401,7 @@ e as condições de cobrança do Google Gemini
 antes de utilizar o serviço.
 
 A configuração da inteligência artificial é opcional.
+
 Sem uma chave de API, o jogo utiliza automaticamente
 o sistema de feedback local.
 
@@ -317,6 +415,18 @@ python app.py
 
 http://127.0.0.1:5000/
 
+### 8. Ative o áudio
+
+O áudio é inicializado após uma interação com a página,
+respeitando as políticas de reprodução automática
+dos navegadores.
+
+Utilize o painel de áudio para ajustar o volume
+ou silenciar os sons do jogo.
+
+O carregamento do Phaser pelo CDN requer
+conexão com a internet.
+
 ## 🔐 Segurança
 
 O projeto utiliza práticas de proteção das credenciais
@@ -329,11 +439,35 @@ e separação das responsabilidades da aplicação:
 - Tratamento de falhas na comunicação com a API.
 - Sistema de contingência independente da IA.
 - Utilização de dados fictícios nas investigações.
+- Exclusão das credenciais dos backups do projeto.
 
 A versão atual é destinada à execução local
 e ainda não está preparada para produção pública.
 
+## ⚡ Otimização
+
+As melhorias implementadas na versão 0.9.0 incluem:
+
+- Separação do motor de áudio da lógica do jogo.
+- Prevenção de temporizadores musicais duplicados.
+- Interrupção da trilha em abas inativas.
+- Interrupção do temporizador musical ao silenciar.
+- Liberação dos osciladores sonoros após a reprodução.
+- Remoção automática das partículas temporárias.
+- Animações de curta duração.
+- Armazenamento local das preferências.
+- Atualização dos identificadores de cache dos recursos.
+
+Essas implementações buscam reduzir o processamento
+desnecessário e melhorar a experiência do jogador.
+
+Medições formais de desempenho serão realizadas
+durante os testes finais.
+
 ## 🧪 Testes realizados
+
+Testes manuais de funcionamento durante
+o desenvolvimento:
 
 | Teste | Status |
 |---|---|
@@ -347,10 +481,19 @@ e ainda não está preparada para produção pública.
 | Feedback inteligente | Validado |
 | Feedback local em caso de falha | Validado |
 | Reativação da inteligência artificial | Validado |
+| Motor de áudio | Validado |
+| Reprodução de efeitos sonoros | Validado |
+| Trilha sonora original | Validado |
+| Controle de volume | Validado |
+| Silenciamento do áudio | Validado |
+| Som do inventário | Validado |
+| Animações e efeitos visuais | Validado |
+| Partículas digitais | Validado |
+| Otimização da reprodução musical | Validado |
 
-Testes adicionais de desempenho, segurança
-e compatibilidade serão realizados antes
-do lançamento oficial.
+Testes completos de desempenho, segurança,
+compatibilidade e regressão serão realizados
+antes do lançamento oficial.
 
 ## 📋 Roadmap
 
@@ -370,27 +513,38 @@ do lançamento oficial.
 - [x] Feedback inteligente contextualizado
 - [x] Sistema de contingência
 - [x] Testes de integração com Gemini
-- [ ] Áudio e efeitos visuais
-- [ ] Trilha sonora
-- [ ] Melhorias nas animações
-- [ ] Testes finais e otimização
+- [x] Motor de áudio
+- [x] Efeitos sonoros interativos
+- [x] Trilha sonora original
+- [x] Controle de volume
+- [x] Persistência das preferências de áudio
+- [x] Animações e melhorias visuais
+- [x] Partículas digitais
+- [x] Otimização do motor de áudio
+- [ ] Testes finais
+- [ ] Revisão de segurança
+- [ ] Correção de possíveis bugs
+- [ ] Preparação para implantação
 - [ ] Lançamento da versão 1.0
 
-## 📦 Versão atual — V0.8.0
+## 📦 Versão atual — V0.9.0
 
-### Artificial Intelligence Update
+### Experience Update
 
-- Integração com Google Gemini.
-- Implementação do Google GenAI SDK.
-- Feedback inteligente contextualizado.
-- Análise educacional do desempenho.
-- Identificação visual da origem do feedback.
-- Identificação do modelo de IA utilizado.
-- Persistência do feedback inteligente.
-- Sistema automático de contingência.
-- Proteção da chave de API.
-- Atualização das dependências.
-- Melhorias na experiência de investigação.
+- Desenvolvimento do motor de áudio.
+- Integração com Web Audio API.
+- Implementação de efeitos sonoros originais.
+- Trilha sonora cyberpunk procedural.
+- Controle de volume e silenciamento.
+- Preferências persistentes no navegador.
+- Efeitos sonoros nas interações do jogador.
+- Melhorias nas animações da interface.
+- Iluminação neon nos cenários.
+- Efeitos de escaneamento digital.
+- Partículas na coleta de evidências.
+- Ondas de energia nas transições.
+- Otimização da reprodução sonora.
+- Aprimoramento da experiência do jogador.
 
 ## 📜 Histórico de versões
 
@@ -398,25 +552,21 @@ do lançamento oficial.
 |---|---|
 | V0.7.0 | Investigation Update |
 | V0.8.0 | Artificial Intelligence Update |
+| V0.9.0 | Experience Update |
 
-## 🔮 Próximas versões
-
-### V0.9.0 — Experience Update
-
-- Efeitos sonoros.
-- Trilha sonora.
-- Melhorias visuais.
-- Animações.
-- Aprimoramento da ambientação.
-- Otimização da experiência do jogador.
+## 🔮 Próxima versão
 
 ### V1.0.0 — Official Release
 
-- Revisão geral.
-- Testes completos.
-- Correção de bugs.
+- Revisão geral do código.
+- Testes completos das cinco missões.
+- Testes de regressão.
+- Correção de possíveis bugs.
 - Revisão de segurança.
+- Revisão das configurações da API.
 - Otimização de desempenho.
+- Preparação para implantação.
+- Documentação final.
 - Publicação oficial do jogo.
 
 ## ⚠️ Aviso
@@ -434,6 +584,9 @@ pelas regras internas do jogo.
 
 A utilização da API do Google Gemini está sujeita
 aos limites e condições do provedor.
+
+Os efeitos sonoros e a trilha sonora são sintetizados
+pelo motor de áudio desenvolvido para o projeto.
 
 Projeto autoral em desenvolvimento.
 

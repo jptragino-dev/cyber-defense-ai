@@ -17,7 +17,7 @@ app.secret_key = os.environ.get(
     "SECRET_KEY", "dev-only-change-before-deployment"
 )
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 DB = Path(__file__).with_name("game.db")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
