@@ -4716,5 +4716,5 @@ if (document.readyState === "loading") {
 
 })();
 
-// V1.0.0 RC.1 - revisão de estabilidade do front-end
-console.log("CYBER DEFENSE AI V1.0.0-RC.1 - FRONT-END READY");
+// V1.0.0 - revisão de estabilidade do front-end
+console.log("CYBER DEFENSE AI V1.0.0 - FRONT-END READY");

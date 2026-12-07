@@ -1,7 +1,7 @@
 
 # ======================================================
 # CYBER DEFENSE AI
-# V1.0.0-RC.1 - HOSTING AND SECURITY UPDATE
+# V1.0.0 - OFFICIAL RELEASE
 # ======================================================
 
 from flask import Flask, jsonify, render_template, request, session, g
@@ -32,7 +32,7 @@ app.json.ensure_ascii = False
 # CONFIGURACOES
 # ======================================================
 
-VERSION = "1.0.0-rc.1"
+VERSION = "1.0.0"
 
 PUBLIC_MODE = os.getenv("CYBER_PUBLIC", "0") == "1"
 

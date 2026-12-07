@@ -1,5 +1,5 @@
 
-// CYBER DEFENSE AI - V1.0.0 RC.1
+// CYBER DEFENSE AI - V1.0.0
 // Motor de áudio, trilha sonora e configurações
 
 window.CyberAudio = (() => {
@@ -560,7 +560,7 @@ window.CyberAudio = (() => {
     });
 
     console.log(
-        "CYBER AUDIO ENGINE V1.0.0 RC.1 - LOADED"
+        "CYBER AUDIO ENGINE V1.0.0 - LOADED"
     );
 
     return {
@@ -730,7 +730,7 @@ window.CyberAudio = (() => {
         updateInterface();
 
         console.log(
-            "CYBER AUDIO SETTINGS V1.0.0 RC.1 - ACTIVE"
+            "CYBER AUDIO SETTINGS V1.0.0 - ACTIVE"
         );
     }
 
