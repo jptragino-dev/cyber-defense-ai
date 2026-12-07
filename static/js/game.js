@@ -1,4 +1,3 @@
-
 "use strict";
 
 // ==========================================
@@ -200,7 +199,7 @@ function text(selector, value) {
 
     const element = $(selector);
 
-    if (element) {
+    if (element && element.textContent !== String(value)) {
         element.textContent = value;
     }
 }
@@ -272,41 +271,45 @@ function showError(error) {
 
 
 async function api(url, method = "GET", data = null) {
-
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
     const options = {
         method,
-        cache: "no-store"
+        cache: "no-store",
+        credentials: "same-origin",
+        signal: controller.signal,
+        headers: { "Accept": "application/json" }
     };
 
     if (data !== null) {
-
-        options.headers = {
-            "Content-Type": "application/json"
-        };
-
+        options.headers["Content-Type"] = "application/json";
         options.body = JSON.stringify(data);
     }
 
-    const response = await fetch(url, options);
-
-    if (!response.ok) {
-
-        let message = `HTTP ${response.status}: ${url}`;
-
+    try {
+        const response = await fetch(url, options);
+        let result;
         try {
-
-            const result = await response.json();
-
-            if (result.error) {
-                message = result.error;
-            }
-
-        } catch (_) {}
-
-        throw new Error(message);
+            result = await response.json();
+        } catch (error) {
+            if (controller.signal.aborted) throw error;
+            throw new Error(`Resposta inválida do servidor (HTTP ${response.status}).`);
+        }
+        if (!response.ok) {
+            throw new Error(result?.error || `HTTP ${response.status}: ${url}`);
+        }
+        return result;
+    } catch (error) {
+        if (controller.signal.aborted) {
+            throw new Error("Tempo limite da conexão. Atualize a página para conferir o progresso antes de tentar novamente.");
+        }
+        if (error instanceof TypeError) {
+            throw new Error("Falha na conexão com o servidor. Confira sua conexão e atualize a página.");
+        }
+        throw error;
+    } finally {
+        clearTimeout(timeout);
     }
-
-    return response.json();
 }
 
 
@@ -375,7 +378,11 @@ function overlayIsOpen() {
 
 async function loadStatus() {
 
-    playerStatus = await api("/api/status");
+    return applyPlayerStatus(await api("/api/status"));
+}
+
+function applyPlayerStatus(status) {
+    playerStatus = status;
 
     missionCompleted = Boolean(playerStatus.completed);
 
@@ -840,7 +847,7 @@ function create() {
     resetKeys();
 
     console.log(
-        "CYBER DEFENSE AI V0.6.1 carregado."
+        "CYBER DEFENSE AI - CORE carregado."
     );
 }
 
@@ -1301,16 +1308,14 @@ async function openInventory() {
 
     text("#inventory-message", "Carregando...");
 
-    try {
-
-        await loadInventory();
-
-        text("#inventory-message", "");
-
-    } catch (error) {
-
-        text("#inventory-message", error.message);
-    }
+    await execute(async () => {
+        try {
+            await loadInventory();
+            text("#inventory-message", "");
+        } catch (error) {
+            text("#inventory-message", error.message);
+        }
+    });
 }
 
 
@@ -1465,14 +1470,18 @@ async function collectEvidence(marker) {
             "Pressione I para analisar."
         );
 
-        if (
-            inventoryData.collected ===
-            inventoryData.total
-        ) {
+        if (inventoryData.ready) {
+            notifyEvidence("Todas as evidências da operação foram coletadas!");
+        }
 
-            notifyEvidence(
-                "Todas as evidências da operação foram coletadas!"
-            );
+        // A coleta já foi salva. Mantenha os controles bloqueados
+        // até sincronizar os registros e as etapas da investigação.
+        currentMission = await api(`/api/missions/${currentMission.id}`);
+        renderInvestigationLogs();
+        await loadInvestigation();
+
+        if (inventoryData.ready) {
+            text("#bot-message", "Todas as evidências foram coletadas. Acesse o terminal para iniciar a investigação.");
         }
     });
 }
@@ -2205,6 +2214,9 @@ async function returnToMenu() {
     gameActive = false;
 
     stopPlayer();
+    clearTimeout(notificationTimer);
+    notificationTimer = null;
+    hidden("#evidence-notification", true);
 
     hidden("#game-screen", true);
     hidden("#main-menu", false);
@@ -2375,10 +2387,11 @@ function initialize() {
     hidden("#confirm-screen", true);
     hidden("#inventory-screen", true);
 
-    loadStatus().catch(showError);
+    setBusy(true);
+    loadStatus().catch(showError).finally(() => setBusy(false));
 
     console.log(
-        "CYBER DEFENSE AI V0.6.1 inicializado."
+        "CYBER DEFENSE AI - CORE inicializado."
     );
 }
 
@@ -2393,7 +2406,7 @@ if (document.readyState === "loading") {
 
 } else {
 
-    initialize();
+    queueMicrotask(initialize);
 }
 
 /* ==========================================
@@ -2489,7 +2502,6 @@ function screenIsVisible(selector) {
 
 const originalLoadMission = loadMission;
 const originalRenderInventory = renderInventory;
-const originalCollectEvidence = collectEvidence;
 const originalSetBusy = setBusy;
 const originalOverlayIsOpen = overlayIsOpen;
 const originalOpenTerminal = openTerminal;
@@ -2541,38 +2553,6 @@ renderInventory = function () {
     updateInvestigationState();
 };
 
-collectEvidence = async function (marker) {
-
-    await originalCollectEvidence(marker);
-
-    if (!currentMission) return;
-
-    try {
-
-        const mission = await api(
-            `/api/missions/${currentMission.id}`
-        );
-
-        currentMission = mission;
-
-        renderInvestigationLogs();
-
-        await loadInvestigation();
-
-        if (inventoryData && inventoryData.ready) {
-
-            text(
-                "#bot-message",
-                "Todas as evidências foram coletadas. " +
-                "Acesse o terminal para iniciar a investigação."
-            );
-        }
-
-    } catch (error) {
-
-        showError(error);
-    }
-};
 
 updateIndicators = function () {
 
@@ -2585,17 +2565,21 @@ updateIndicators = function () {
 
 openTerminal = function () {
 
-    if (overlayIsOpen()) return;
+    if (busy || overlayIsOpen()) return;
 
     originalOpenTerminal();
 
     if (terminalOpen) {
 
-        renderInvestigationLogs();
-
-        updateInvestigationState();
-
-        loadInvestigation().catch(showError);
+        // Recarrega os dados sob o mesmo bloqueio de ações.
+        // Isso também recupera uma atualização anterior incompleta.
+        void execute(async () => {
+            currentMission = await api(`/api/missions/${currentMission.id}`);
+            renderInvestigationLogs();
+            await loadInventory();
+            await loadInvestigation();
+            updateIndicators();
+        });
     }
 };
 
@@ -3062,6 +3046,7 @@ async function submitInvestigation() {
         return;
     }
 
+    let submissionError = null;
     await execute(async () => {
 
         investigationMessage(
@@ -3090,7 +3075,7 @@ async function submitInvestigation() {
 
             currentMission.report = currentReport;
 
-            await loadStatus();
+            applyPlayerStatus(response.status);
 
             updateIndicators();
 
@@ -3110,15 +3095,13 @@ async function submitInvestigation() {
             hidden("#report-screen", false);
 
         } catch (error) {
-
-            investigationMessage(
-                error.message,
-                true
-            );
-
+            submissionError = error.message;
             showResult(error.message, true);
         }
     });
+    if (submissionError) {
+        investigationMessage(submissionError, true);
+    }
 }
 
 
@@ -3895,7 +3878,7 @@ if (document.readyState === "loading") {
 
 } else {
 
-    initializeV070();
+    queueMicrotask(initializeV070);
 }
 
 /* ==========================================
@@ -4114,9 +4097,12 @@ submitInvestigation = async function () {
 
     } finally {
 
+        const errorElement = $("#investigation-message");
+        const previousError = errorElement?.classList.contains("error")
+            ? errorElement.textContent : null;
         setAIProcessing(false);
-
         updateInvestigationControls();
+        if (previousError) investigationMessage(previousError, true);
     }
 };
 
@@ -4250,7 +4236,7 @@ if (document.readyState === "loading") {
 
 } else {
 
-    initializeV080();
+    queueMicrotask(initializeV080);
 }
 
 
@@ -4729,3 +4715,6 @@ if (document.readyState === "loading") {
     );
 
 })();
+
+// V1.0.0 RC.1 - revisão de estabilidade do front-end
+console.log("CYBER DEFENSE AI V1.0.0-RC.1 - FRONT-END READY");

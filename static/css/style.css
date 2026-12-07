@@ -2626,3 +2626,366 @@ input:focus-visible {
     }
 
 }
+
+/* V1.0.0 RC.1 - INTERFACE */
+
+#game {
+    position: relative;
+    overflow: hidden;
+    outline: 2px solid #46e5f5;
+    box-shadow: 0 0 18px #46e5f570;
+    animation: cyberWorldGlow 4s ease-in-out infinite;
+}
+
+#game::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #46e5f5,
+        transparent
+    );
+    box-shadow: 0 0 14px #46e5f5;
+    opacity: 0.65;
+    pointer-events: none;
+    z-index: 20;
+    animation: cyberWorldScan 6s linear infinite;
+}
+
+@keyframes cyberWorldGlow {
+
+    0%, 100% {
+        box-shadow: 0 0 15px #46e5f550;
+    }
+
+    50% {
+        box-shadow: 0 0 28px #46e5f590;
+    }
+
+}
+
+@keyframes cyberWorldScan {
+
+    from {
+        top: 0;
+    }
+
+    to {
+        top: calc(100% - 3px);
+    }
+
+}
+
+@keyframes cyberWindowOpen {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+@keyframes cyberRobotPulse {
+
+    0%, 100% {
+        text-shadow: 0 0 6px #46e5f5;
+    }
+
+    50% {
+        text-shadow: 0 0 18px #46e5f5;
+    }
+
+}
+
+@keyframes cyberOnlinePulse {
+
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.65;
+    }
+
+}
+
+/* Animação das janelas internas */
+
+.screen-overlay:not([hidden]),
+.terminal-overlay:not([hidden]) {
+    animation: none;
+}
+
+.screen-overlay:not([hidden]) > .screen-window,
+.terminal-overlay:not([hidden]) > .terminal-window {
+    animation: cyberWindowOpen 0.45s ease-out;
+}
+
+/* Identidade visual do CYBER */
+
+.robot-avatar {
+    animation: cyberRobotPulse 3s ease-in-out infinite;
+}
+
+.cyber-ai-panel {
+    border-color: #46e5f570;
+    box-shadow: 0 0 15px #46e5f515;
+}
+
+.cyber-ai-panel:hover {
+    box-shadow: 0 0 22px #46e5f540;
+}
+
+.system-label,
+.location .online {
+    animation: cyberOnlinePulse 3s ease-in-out infinite;
+}
+
+.menu-ai-label {
+    color: #46e5f5;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px #46e5f560;
+    margin-top: 12px;
+}
+
+.experience-label {
+    color: #55e6a5;
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 8px;
+}
+
+/* Feedback visual dos botões */
+
+.menu-buttons button:not(:disabled):hover,
+.primary-action:not(:disabled):hover {
+    box-shadow: 0 0 20px #46e5f550;
+}
+
+.hypothesis-option.selected,
+.correlation-card.selected {
+    box-shadow:
+        inset 0 0 15px #46e5f520,
+        0 0 10px #46e5f530;
+}
+
+/* Painel de áudio */
+
+#cyber-audio-controls {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1300;
+}
+
+#cyber-audio-controls[open]
+.audio-control-content {
+    animation: cyberWindowOpen 0.25s ease-out;
+}
+
+/* Acessibilidade */
+
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+    outline: 2px solid #46e5f5;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+
+    #cyber-audio-controls {
+        right: 10px;
+        bottom: 10px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #game,
+    #game::after,
+    .robot-avatar,
+    .system-label,
+    .location .online,
+    .screen-overlay:not([hidden]) > .screen-window,
+    .terminal-overlay:not([hidden]) > .terminal-window,
+    #cyber-audio-controls[open] .audio-control-content {
+        animation: none !important;
+    }
+
+    #game::after {
+        display: none;
+    }
+
+}
+
+
+/* Stable overlays and small-screen layout */
+
+#mission:not([hidden]),
+#inventory-screen:not([hidden]),
+#report-screen:not([hidden]),
+#reports-screen:not([hidden]),
+#missions-screen:not([hidden]),
+#credits-screen:not([hidden]),
+#confirm-screen:not([hidden]) {
+    animation: none;
+}
+
+.main-menu {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 90px;
+}
+
+#game-screen main {
+    padding-bottom: 70px;
+}
+
+.screen-window,
+.terminal-window {
+    max-height: 92vh;
+    max-height: 92dvh;
+}
+
+.screen-content,
+.terminal-content {
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+}
+
+.screen-header,
+.terminal-header,
+.terminal-footer,
+.inventory-footer,
+.report-footer {
+    flex-shrink: 0;
+}
+
+.screen-header > div,
+.terminal-header > div,
+.report-card-info,
+.brand > div,
+.panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Painel de audio */
+
+#cyber-audio-controls {
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.audio-control-content {
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Informacoes da sessao */
+
+.session-notice,
+.keyboard-notice {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.keyboard-notice {
+    display: none;
+}
+
+.noscript-warning {
+    color: var(--yellow);
+    padding: 16px;
+    text-align: center;
+}
+
+/* Aviso para dispositivos sensiveis ao toque */
+
+@media (pointer: coarse) {
+
+    .keyboard-notice {
+        display: block;
+    }
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+
+    .main-menu {
+        padding: 20px 12px 90px;
+    }
+
+    .menu-content {
+        padding: 24px 14px;
+    }
+
+    .menu-buttons button {
+        padding-inline: 35px 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .topbar,
+    .stats {
+        gap: 12px;
+    }
+
+    .experience {
+        width: min(180px, 100%);
+    }
+
+    .screen-header h2,
+    .terminal-header h2 {
+        font-size: 16px;
+    }
+
+    .terminal-footer,
+    .inventory-footer,
+    .report-footer {
+        flex-wrap: wrap;
+    }
+
+    #cyber-audio-controls {
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .audio-control-content {
+        max-width: calc(100vw - 32px);
+    }
+
+    #evidence-notification {
+        bottom: 70px;
+    }
+}
+
+/* Acessibilidade */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
