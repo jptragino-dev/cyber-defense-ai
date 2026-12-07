@@ -683,7 +683,8 @@ function createGame() {
 
             game = new Phaser.Game({
 
-                type: Phaser.CANVAS,
+                type: new URLSearchParams(window.location.search).get("renderer") === "canvas"
+                    ? Phaser.CANVAS : Phaser.AUTO,
                 parent: container,
                 width: WIDTH,
                 height: HEIGHT,
@@ -987,6 +988,7 @@ function buildRoom(roomId, spawn = null) {
     clearRoom();
 
     currentRoom = roomId;
+    nextHintUpdate = 0;
 
     roomBackground = scene.add.image(
         WIDTH / 2,
@@ -1012,6 +1014,7 @@ function buildRoom(roomId, spawn = null) {
             0
         );
 
+        object.setVisible(false);
         scene.physics.add.existing(object, true);
 
         obstacles.add(object);
@@ -1596,6 +1599,9 @@ function interact() {
 // MOVIMENTAÇÃO
 // ==========================================
 
+const walkingFrames = [0, 1, 0, 2];
+let nextHintUpdate = 0;
+
 function update(time) {
 
     if (!player || !player.body || !keys) return;
@@ -1609,6 +1615,7 @@ function update(time) {
         overlayIsOpen()
     ) {
 
+        nextHintUpdate = 0;
         stopPlayer();
 
         player.setFrame(
@@ -1646,8 +1653,6 @@ function update(time) {
 
     player.setVelocity(vx, vy);
 
-    const walkingFrames = [0, 1, 0, 2];
-
     const frame = vx || vy
         ? walkingFrames[Math.floor(time / 130) % 4]
         : 0;
@@ -1662,6 +1667,9 @@ function update(time) {
             0.8 + Math.sin(time / 250) * 0.2
         );
     });
+
+    if (time < nextHintUpdate) return;
+    nextHintUpdate = time + 80;
 
     const interaction = nearestInteraction();
 
