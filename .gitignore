@@ -9,3 +9,4 @@ game.db-shm
 *.zip
 .vscode/
 *.db
+.pytest_cache/
