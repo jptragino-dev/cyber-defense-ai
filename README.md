@@ -1,6 +1,8 @@
 
 # 🎮 Cyber Defense AI
 
+[![CI](https://github.com/jptragino-dev/cyber-defense-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/jptragino-dev/cyber-defense-ai/actions/workflows/ci.yml)
+
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![Python](https://img.shields.io/badge/Python-Backend-yellow)
 ![Flask](https://img.shields.io/badge/Flask-REST_API-black)
@@ -680,7 +682,13 @@ CYBER-DEFENSE-AI/
 │       └── game.js
 ├── templates/
 │   └── index.html
-├── app.py
+├── tests/
+│   ├── conftest.py
+│   └── test_app.py
+├── .github/workflows/
+│   └── ci.yml
+├── app.py          # API, regras de negócio, sessões e segurança
+├── game_data.py    # conteúdo do jogo: missões, investigações e evidências
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -913,6 +921,19 @@ funcionais e verificações de segurança.
 
 Os resultados representam testes funcionais
 realizados durante o desenvolvimento.
+
+### Testes automatizados
+
+O projeto também conta com testes automatizados em `pytest`,
+executados a cada push pelo GitHub Actions. Eles cobrem
+o status inicial, o bloqueio de missões, a coleta de evidências,
+as validações da investigação, o fluxo completo da primeira missão
+e a consistência dos dados das missões.
+
+```bash
+pip install -r requirements.txt pytest
+pytest
+```
 
 Testes extensivos de carga, auditorias independentes
 e compatibilidade com todos os dispositivos
